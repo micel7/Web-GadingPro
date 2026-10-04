@@ -13,13 +13,13 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $password = 'GadingPro123!';
-        $admin = User::factory()->create(['name' => 'Admin GadingPro', 'email' => 'admin@gadingpro.test', 'password' => $password, 'role' => 'admin']);
-        $names = ['Aditya Pratama', 'Nadia Putri', 'Kevin Wijaya', 'Diana Santoso', 'Rizky Hidayat'];
+        $admin = User::factory()->create(['name' => 'Admin GadingPro', 'email' => 'admingp@gmail.com', 'password' => '123123', 'role' => 'admin']);
+        $names = ['Lenny Shu', 'Lilishan', 'Robert Su', 'Diana Santoso', 'Rizky Hidayat'];
         $agents = collect();
         foreach ($names as $i => $name) {
-            $agents->push(User::factory()->create(['name' => $name, 'email' => 'agent'.($i + 1).'@gadingpro.test', 'password' => $password, 'role' => 'agent', 'phone' => null, 'position' => 'Property Consultant', 'bio' => 'Profil demo konsultan properti GadingPro Surabaya. Data kontak dapat dilengkapi melalui menu Profil.']));
+            $agents->push(User::factory()->create(['name' => $name, 'email' => $i === 0 ? 'lennyshu@gmail.com' : 'agent'.($i + 1).'@gadingpro.test', 'password' => $i === 0 ? '123123' : $password, 'role' => 'agent', 'phone' => null, 'position' => 'Property Consultant', 'bio' => 'Profil demo konsultan properti GadingPro Surabaya. Data kontak dapat dilengkapi melalui menu Profil.']));
         }
-        User::factory()->create(['name' => 'Customer Demo', 'email' => 'customer@gadingpro.test', 'password' => $password]);
+        User::factory()->create(['name' => 'Customer Demo', 'email' => 'customer1@gmail.com', 'password' => '123123']);
         User::factory()->count(9)->create();
         $facilities = collect(['Kolam renang', 'Keamanan 24 jam', 'CCTV', 'Taman', 'AC', 'Water heater', 'Kitchen set', 'Internet', 'One gate system'])->map(fn ($name) => Facility::create(['name' => $name]));
         $areas = ['Citraland', 'Pakuwon Indah', 'Graha Family', 'Darmo', 'Mulyosari', 'Rungkut', 'Wiyung', 'Sukolilo'];
