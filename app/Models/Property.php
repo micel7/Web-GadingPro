@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Property extends Model
+{
+    use HasFactory;
+
+    const TYPES = ['Rumah', 'Apartemen', 'Tanah', 'Ruko', 'Gudang', 'Villa', 'Office'];
+
+    const STATUSES = ['draft' => 'Draft', 'active' => 'Aktif', 'sold' => 'Terjual', 'rented' => 'Tersewa', 'inactive' => 'Nonaktif'];
+
+    const CERTIFICATES = ['SHM', 'HGB', 'SHMSRS', 'Lainnya'];
+
+    const FURNISHINGS = ['Furnished', 'Semi Furnished', 'Unfurnished'];
+
+    protected $guarded = ['id', 'agent_id', 'listing_code'];
+
+    protected function casts(): array
+    {
+        return ['price' => 'decimal:2', 'is_featured' => 'boolean', 'published_at' => 'datetime'];
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
+    public function agent()
+    {
+        return $this->belongsTo(User::class, 'agent_id');
+    }
+
+    public function images()
+    {
+        return $this->hasMany(PropertyImage::class)->orderByDesc('is_cover')->orderBy('sort_order');
+    }
+
+    public function facilities()
+    {
+        return $this->belongsToMany(Facility::class, 'property_facilities');
+    }
+
+    public function favoritedBy()
+    {
+        return $this->belongsToMany(User::class, 'favorites');
+    }
+
+    public function scopeVisible($q)
+    {
+        return $q->whereIn('status', ['active', 'sold', 'rented']);
+    }
+
+    public function getCoverUrlAttribute(): string
+    {
+        return $this->images->first()?->url ?? asset('images/property-1.svg');
+    }
+
+    public function getIsDemoAttribute(): bool
+    {
+        $cover = $this->images->first();
+
+        return ! $cover || str_starts_with($cover->path, 'seed/');
+    }
+
+    public function getPriceLabelAttribute(): string
+    {
+        return 'Rp '.number_format((float) $this->price, 0, ',', '.').($this->transaction_type === 'rent' ? ' / tahun' : '');
+    }
+
+    public function getTransactionLabelAttribute(): string
+    {
+        return $this->transaction_type === 'sell' ? 'Dijual' : 'Disewa';
+    }
+
+    public function getStatusLabelAttribute(): string
+    {
+        return self::STATUSES[$this->status] ?? $this->status;
+    }
+}

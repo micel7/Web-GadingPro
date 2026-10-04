@@ -1,0 +1,52 @@
+<?php
+
+use App\Http\Controllers\AdminUserController;
+use App\Http\Controllers\AgentController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\ManagedPropertyController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicPropertyController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', [PublicPropertyController::class, 'home'])->name('home');
+Route::get('/properties', [PublicPropertyController::class, 'index'])->name('properties.index');
+Route::get('/properties/{property:slug}', [PublicPropertyController::class, 'show'])->name('properties.show');
+Route::get('/agents', [AgentController::class, 'index'])->name('agents.index');
+Route::get('/agents/{agent}', [AgentController::class, 'show'])->name('agents.show');
+Route::view('/about', 'about')->name('about');
+Route::view('/contact', 'contact')->name('contact');
+Route::middleware('guest')->group(function () {
+    Route::view('/login', 'auth.login')->name('login');
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::view('/register', 'auth.register')->name('register');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+    Route::view('/forgot-password', 'auth.forgot')->name('password.request');
+    Route::post('/forgot-password', [AuthController::class, 'forgot'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reset-password/{token}', fn (string $token) => view('auth.reset', ['token' => $token]))->name('password.reset');
+    Route::post('/reset-password', [AuthController::class, 'reset'])->middleware('throttle:5,1')->name('password.update');
+});
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::middleware('role:customer')->group(function () {
+        Route::get('/favorites', [FavoriteController::class, 'index'])->name('favorites.index');
+        Route::post('/favorites/{property:slug}', [FavoriteController::class, 'store'])->name('favorites.store');
+        Route::delete('/favorites/{property:slug}', [FavoriteController::class, 'destroy'])->name('favorites.destroy');
+    });
+    foreach (['admin', 'agent'] as $role) {
+        Route::prefix($role)->name($role.'.')->middleware('role:'.$role)->group(function () {
+            Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+            Route::resource('properties', ManagedPropertyController::class)->except('show')->scoped(['property' => 'slug']);
+        });
+    }
+    Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function () {
+        Route::get('/agents', [AdminUserController::class, 'agents'])->name('agents');
+        Route::post('/agents', [AdminUserController::class, 'store'])->name('agents.store');
+        Route::put('/agents/{agent}', [AdminUserController::class, 'update'])->name('agents.update');
+        Route::delete('/agents/{agent}', [AdminUserController::class, 'destroy'])->name('agents.destroy');
+        Route::get('/customers', [AdminUserController::class, 'customers'])->name('customers');
+    });
+});
