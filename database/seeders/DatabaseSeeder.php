@@ -14,7 +14,7 @@ class DatabaseSeeder extends Seeder
     {
         $password = 'GadingPro123!';
         $admin = User::factory()->create(['name' => 'Admin GadingPro', 'email' => 'admingp@gmail.com', 'password' => '123123', 'role' => 'admin']);
-        $names = ['Lenny Shu', 'Lilishan', 'Robert Su', 'Diana Santoso', 'Rizky Hidayat'];
+        $names = ['Lenny Shu', 'Lilishan', 'Robert Su', 'Evan DR', 'Kevin Silverlim'];
         $agents = collect();
         foreach ($names as $i => $name) {
             $agents->push(User::factory()->create(['name' => $name, 'email' => $i === 0 ? 'lennyshu@gmail.com' : 'agent'.($i + 1).'@gadingpro.test', 'password' => $i === 0 ? '123123' : $password, 'role' => 'agent', 'phone' => null, 'position' => 'Property Consultant', 'bio' => 'Profil demo konsultan properti GadingPro Surabaya. Data kontak dapat dilengkapi melalui menu Profil.']));
