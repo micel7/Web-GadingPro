@@ -41,7 +41,7 @@ class PlatformTest extends TestCase
         $this->assertDatabaseCount('property_images', 72);
         foreach (['/', '/properties', '/agents', '/about', '/contact', '/login', '/register', '/forgot-password'] as $url) {
             $this->get($url)->assertOk();
-        }$this->get('/properties/'.Property::where('status', 'active')->first()->slug)->assertOk();
+        }$this->actingAs(User::where('role', 'customer')->first())->get('/properties/'.Property::where('status', 'active')->first()->slug)->assertOk();
         $this->get('/agents/'.User::where('role', 'agent')->first()->id)->assertOk();
     }
 
@@ -110,30 +110,24 @@ class PlatformTest extends TestCase
         }
     }
 
-    public function test_admin_can_edit_all_properties_and_mark_featured(): void
+    public function test_admin_reviews_instead_of_managing_listings(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
-        $p = Property::factory()->create();
-        $this->actingAs($admin)->get('/admin/properties/'.$p->slug.'/edit')->assertOk();
-        $this->put('/admin/properties/'.$p->slug, $this->payload() + ['is_featured' => 1])->assertRedirect();
-        $this->assertTrue($p->fresh()->is_featured);
-    }
-
-    public function test_admin_assigns_new_listing_to_a_real_agent(): void
-    {
-        $agent = $this->agent();
-        $admin = User::factory()->create(['role' => 'admin']);
-        $this->actingAs($admin)->post('/admin/properties', $this->payload() + ['agent_id' => $agent->id])->assertRedirect('/admin/properties');
-        $property = Property::first();
-        $this->assertSame($agent->id, $property->agent_id);
-        $this->get('/agents/'.$property->agent_id)->assertOk();
-        $this->post('/admin/properties', $this->payload() + ['agent_id' => $admin->id])->assertSessionHasErrors('agent_id');
+        $p = Property::factory()->create(['approval_status' => 'pending']);
+        $this->actingAs($admin)->get('/admin/properties/'.$p->slug.'/preview')->assertOk();
+        $this->get('/admin/properties/create')->assertNotFound();
+        $this->put('/admin/properties/'.$p->slug, $this->payload())->assertNotFound();
+        $this->post('/admin/properties/'.$p->slug.'/review', ['approval_status' => 'approved'])->assertRedirect();
+        $this->assertSame('approved', $p->fresh()->approval_status);
+        $this->post('/admin/properties/'.$p->slug.'/review', ['approval_status' => 'rejected', 'approval_note' => 'Lengkapi foto'])->assertRedirect();
+        $this->get('/properties')->assertDontSee($p->title);
+        $this->actingAs($p->agent)->post('/admin/properties/'.$p->slug.'/review', ['approval_status' => 'approved'])->assertForbidden();
     }
 
     public function test_private_statuses_are_hidden(): void
     {
         $p = Property::factory()->create(['status' => 'draft', 'title' => 'Private draft']);
-        $this->get('/properties/'.$p->slug)->assertNotFound();
+        $this->actingAs(User::factory()->create())->get('/properties/'.$p->slug)->assertNotFound();
         $this->get('/properties')->assertDontSee('Private draft');
         $p->update(['status' => 'inactive']);
         $this->get('/properties/'.$p->slug)->assertNotFound();
@@ -168,7 +162,7 @@ class PlatformTest extends TestCase
         $this->seed();
         foreach (['admin', 'agent'] as $role) {
             $this->actingAs(User::where('role', $role)->first());
-            foreach (['dashboard', 'properties', 'properties/create'] as $path) {
+            foreach ($role === 'agent' ? ['dashboard', 'properties', 'properties/create'] : ['dashboard', 'properties', 'revenues'] as $path) {
                 $this->get('/'.$role.'/'.$path)->assertOk();
             }$this->get('/profile')->assertOk();
         }foreach (['/admin/agents', '/admin/customers'] as $url) {
@@ -179,10 +173,10 @@ class PlatformTest extends TestCase
     public function test_admin_agent_management(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
-        $this->actingAs($admin)->post('/admin/agents', ['name' => 'New Agent', 'email' => 'new@example.test', 'password' => 'Secure123!'])->assertRedirect();
+        $this->actingAs($admin)->post('/admin/agents', ['name' => 'New Agent', 'email' => 'new@example.test', 'password' => 'Secure123!', 'joined_at' => '2025-01-12'])->assertRedirect();
         $agent = User::where('email', 'new@example.test')->first();
         $this->assertSame('agent', $agent->role);
-        $this->put('/admin/agents/'.$agent->id, ['name' => 'Updated Agent', 'email' => $agent->email])->assertRedirect();
+        $this->put('/admin/agents/'.$agent->id, ['name' => 'Updated Agent', 'email' => $agent->email, 'joined_at' => '2025-01-12'])->assertRedirect();
         $this->delete('/admin/agents/'.$agent->id)->assertRedirect();
         $this->assertDatabaseMissing('users', ['id' => $agent->id]);
     }

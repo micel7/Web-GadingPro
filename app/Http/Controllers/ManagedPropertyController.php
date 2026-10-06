@@ -14,7 +14,7 @@ class ManagedPropertyController extends Controller
 {
     public function index(Request $r)
     {
-        $q = Property::with(['images', 'agent']);
+        $q = Property::with(['images', 'agent'])->withCount('views');
         if ($r->user()->role === 'agent') {
             $q->where('agent_id', $r->user()->id);
         }if ($r->filled('keyword')) {

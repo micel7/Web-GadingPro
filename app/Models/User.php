@@ -14,13 +14,28 @@ class User extends Authenticatable
 
     protected $attributes = ['role' => 'customer'];
 
-    protected $fillable = ['name', 'email', 'password', 'phone', 'position', 'bio', 'photo'];
+    protected $fillable = ['name', 'email', 'password', 'phone', 'position', 'bio', 'photo', 'joined_at'];
 
     protected $hidden = ['password', 'remember_token'];
 
     protected function casts(): array
     {
-        return ['password' => 'hashed', 'email_verified_at' => 'datetime'];
+        return ['joined_at' => 'date', 'password' => 'hashed', 'email_verified_at' => 'datetime'];
+    }
+
+    public function getRoleLabelAttribute(): string
+    {
+        return ['customer' => 'Customer', 'external_agent' => 'Agent eksternal / Co-broke', 'agent' => 'Agent GadingPro', 'admin' => 'Admin'][$this->role] ?? $this->role;
+    }
+
+    public function listingViews()
+    {
+        return $this->hasMany(PropertyView::class);
+    }
+
+    public function revenues()
+    {
+        return $this->hasMany(AgentRevenue::class, 'agent_id');
     }
 
     public function properties()
@@ -42,7 +57,7 @@ class User extends Authenticatable
 
     public function dashboardUrl(): string
     {
-        return $this->role === 'customer' ? '/' : '/'.$this->role.'/dashboard';
+        return in_array($this->role, ['customer', 'external_agent'], true) ? '/' : '/'.$this->role.'/dashboard';
     }
 
     public function getPhotoUrlAttribute(): string

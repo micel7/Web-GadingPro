@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Property;
+use App\Models\PropertyView;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -19,6 +20,6 @@ class DashboardController extends Controller
             $stats['Total customer'] = User::where('role', 'customer')->count();
         }
 
-        return view('dashboard.index', ['stats' => $stats, 'properties' => $q->with(['images', 'agent'])->latest()->take(8)->get()]);
+        return view('dashboard.index', ['stats' => $stats, 'properties' => $q->with(['images', 'agent'])->withCount('views')->latest()->take(8)->get(), 'viewTotal' => $r->user()->role === 'admin' ? PropertyView::count() : 0, 'customerViews' => $r->user()->role === 'admin' ? PropertyView::with(['customer', 'property'])->orderByDesc('viewed_at')->paginate(20) : null]);
     }
 }

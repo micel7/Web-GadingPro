@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminListingController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AgentController;
 use App\Http\Controllers\AuthController;
@@ -8,11 +9,15 @@ use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\ManagedPropertyController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicPropertyController;
+use App\Http\Controllers\RevenueController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicPropertyController::class, 'home'])->name('home');
+Route::view('/mobile/menu', 'mobile.menu')->name('mobile.menu');
+Route::get('/listing-jual', [PublicPropertyController::class, 'sell'])->name('properties.sell');
+Route::get('/listing-sewa', [PublicPropertyController::class, 'rent'])->name('properties.rent');
 Route::get('/properties', [PublicPropertyController::class, 'index'])->name('properties.index');
-Route::get('/properties/{property:slug}', [PublicPropertyController::class, 'show'])->name('properties.show');
+Route::get('/properties/{property:slug}', [PublicPropertyController::class, 'show'])->middleware('auth')->name('properties.show');
 Route::get('/agents', [AgentController::class, 'index'])->name('agents.index');
 Route::get('/agents/{agent}', [AgentController::class, 'show'])->name('agents.show');
 Route::view('/about', 'about')->name('about');
@@ -31,15 +36,19 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::middleware('role:customer')->group(function () {
+    Route::middleware('role:customer,external_agent')->group(function () {
         Route::get('/favorites', [FavoriteController::class, 'index'])->name('favorites.index');
         Route::post('/favorites/{property:slug}', [FavoriteController::class, 'store'])->name('favorites.store');
         Route::delete('/favorites/{property:slug}', [FavoriteController::class, 'destroy'])->name('favorites.destroy');
     });
     foreach (['admin', 'agent'] as $role) {
-        Route::prefix($role)->name($role.'.')->middleware('role:'.$role)->group(function () {
+        Route::prefix($role)->name($role.'.')->middleware('role:'.$role)->group(function () use ($role) {
             Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-            Route::resource('properties', ManagedPropertyController::class)->except('show')->scoped(['property' => 'slug']);
+            if ($role === 'agent') {
+                Route::resource('properties', ManagedPropertyController::class)->except('show')->scoped(['property' => 'slug']);
+            } else {
+                Route::get('/properties', [ManagedPropertyController::class, 'index'])->name('properties.index');
+            }
         });
     }
     Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function () {
@@ -47,6 +56,12 @@ Route::middleware('auth')->group(function () {
         Route::post('/agents', [AdminUserController::class, 'store'])->name('agents.store');
         Route::put('/agents/{agent}', [AdminUserController::class, 'update'])->name('agents.update');
         Route::delete('/agents/{agent}', [AdminUserController::class, 'destroy'])->name('agents.destroy');
+        Route::get('/properties/{property:slug}/preview', [AdminListingController::class, 'preview'])->name('properties.preview');
+        Route::post('/properties/{property:slug}/review', [AdminListingController::class, 'review'])->name('properties.review');
+        Route::get('/properties/{property:slug}/views', [AdminListingController::class, 'views'])->name('properties.views');
+        Route::get('/revenues', [RevenueController::class, 'index'])->name('revenues.index');
+        Route::post('/revenues', [RevenueController::class, 'store'])->name('revenues.store');
+        Route::put('/revenues/{revenue}', [RevenueController::class, 'update'])->name('revenues.update');
         Route::get('/customers', [AdminUserController::class, 'customers'])->name('customers');
     });
 });

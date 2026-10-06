@@ -18,12 +18,15 @@ class AuthController extends Controller
     {
         $request->authenticate();
 
-        return redirect($request->user()->dashboardUrl());
+        return in_array($request->user()->role, ['customer', 'external_agent'], true) ? redirect()->intended('/') : redirect($request->user()->dashboardUrl());
     }
 
     public function register(RegisterRequest $request)
     {
-        $user = User::create($request->validated());
+        $data = $request->safe()->except('account_type');
+        $user = new User($data);
+        $user->role = $request->input('account_type') === 'external_agent' ? 'external_agent' : 'customer';
+        $user->save();
         Auth::login($user);
         $request->session()->regenerate();
 

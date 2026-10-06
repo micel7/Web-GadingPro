@@ -25,6 +25,10 @@ class PropertyRequest extends FormRequest
                     $fail('Status harus sesuai dengan jenis transaksi.');
                 }
             }],
+            'recommendation_category' => ['nullable', Rule::in(Property::RECOMMENDATIONS)],
+            'land_dimensions' => ['nullable', 'string', 'max:100'],
+            'facing' => ['nullable', Rule::in(Property::FACINGS)],
+            'surroundings' => ['nullable', Rule::in(Property::SURROUNDINGS)],
             'is_featured' => ['sometimes', 'boolean'], 'facilities' => ['array'], 'facilities.*' => ['integer', 'exists:facilities,id'], 'images' => ['array', 'max:12'], 'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'], 'cover_index' => ['nullable', 'integer', 'min:0', 'max:11'], 'cover_image_id' => ['nullable', 'integer', Rule::exists('property_images', 'id')->where('property_id', $this->route('property')?->id ?? 0)], 'remove_images' => ['array'], 'remove_images.*' => ['integer', Rule::exists('property_images', 'id')->where('property_id', $this->route('property')?->id ?? 0)],
         ];
     }

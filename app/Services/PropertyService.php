@@ -23,6 +23,9 @@ class PropertyService
                 $data['is_featured'] = $request->user()->role === 'admin' ? $request->boolean('is_featured') : ($property->is_featured ?? false);
                 $data['published_at'] = $data['status'] === 'active' ? ($property->published_at ?? now()) : $property->published_at;
                 $property->fill($data);
+                $property->approval_status = 'pending';
+                $property->approval_note = null;
+                $property->reviewed_at = null;
                 if ($new) {
                     $property->agent_id = $request->user()->role === 'admin' ? $request->integer('agent_id') : $request->user()->id;
                     $property->slug = Str::slug($data['title']).'-'.Str::lower(Str::random(8));
@@ -36,7 +39,9 @@ class PropertyService
                     $property->listing_code = 'GPSBY-'.str_pad($property->id, 6, '0', STR_PAD_LEFT);
                     $property->save();
                 }
-                $property->facilities()->sync($request->input('facilities', []));
+                if ($request->has('facilities')) {
+                    $property->facilities()->sync($request->input('facilities', []));
+                }
                 foreach ($property->images()->whereIn('id', $request->input('remove_images', []))->get() as $image) {
                     $delete[] = $image->path;
                     $image->delete();

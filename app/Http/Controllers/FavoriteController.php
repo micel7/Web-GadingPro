@@ -14,7 +14,7 @@ class FavoriteController extends Controller
 
     public function store(Request $r, Property $property)
     {
-        abort_unless(in_array($property->status, ['active', 'sold', 'rented']), 404);
+        abort_unless($property->approval_status === 'approved' && in_array($property->status, ['active', 'sold', 'rented']), 404);
         $r->user()->favorites()->syncWithoutDetaching([$property->id]);
 
         return back()->with('success', 'Properti disimpan ke favorit.');

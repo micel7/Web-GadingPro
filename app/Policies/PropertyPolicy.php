@@ -9,12 +9,12 @@ class PropertyPolicy
 {
     public function create(User $user): bool
     {
-        return in_array($user->role, ['admin', 'agent'], true);
+        return $user->role === 'agent';
     }
 
     public function update(User $user, Property $property): bool
     {
-        return $user->role === 'admin' || ($user->role === 'agent' && $property->agent_id === $user->id);
+        return $user->role === 'agent' && $property->agent_id === $user->id;
     }
 
     public function delete(User $user, Property $property): bool
