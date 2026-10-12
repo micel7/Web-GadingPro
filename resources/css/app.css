@@ -26,3 +26,54 @@
 @media(max-width:700px){.mobile-menu-page{width:100%;padding:32px 24px;background:#101a2d;color:#edf3fb;min-height:calc(100vh - 150px)}.mobile-home-menu .mobile-menu-panel{background:#101a2d;color:#edf3fb;padding:25px 16px;border-radius:22px}.mobile-menu-page .mobile-tile-grid{grid-template-columns:repeat(3,1fr);row-gap:35px}.mobile-menu-page .mobile-tile-grid>a{color:#b6c4d7}.transaction-catalog .property-image{position:relative}.transaction-catalog .property-price{padding:12px 16px;background:#ffffff12;border-radius:12px;border:1px solid #ffffff18}.transaction-catalog .results-toolbar{flex-wrap:wrap;gap:12px}.transaction-catalog .page-intro .eyebrow{display:none}}
 .mobile-price-overlay,.mobile-listing-meta{display:none}@media(max-width:700px){.transaction-catalog .property-image{height:auto;aspect-ratio:1}.transaction-catalog .property-image>a:first-child{display:block;width:100%;height:100%}.transaction-catalog .property-image img{width:100%;height:100%;aspect-ratio:1}.transaction-catalog .mobile-price-overlay{display:block;position:absolute;left:16px;right:16px;bottom:16px;border-radius:14px;padding:14px 16px;background:#ffffffc9;color:#142b40;font-size:22px;font-weight:650;backdrop-filter:blur(12px);border:1px solid #ffffff99}.transaction-catalog .property-price{display:none}.transaction-catalog .mobile-listing-meta{display:block;color:#a8b5c7;font-size:11px;margin:14px 0}}
 .property-image>a.favorite{height:32px;display:grid;place-items:center}
+
+/* GadingPro brand palette: navy, orange and white. */
+:root{--gp-navy:#102f54;--gp-navy-deep:#0b2340;--gp-orange:#f47a24;--gp-white:#fff}
+body{color:var(--gp-navy)}
+.site-header{background:var(--gp-navy);border-bottom:3px solid var(--gp-orange);color:white;backdrop-filter:none}
+.site-header.is-scrolled{box-shadow:0 5px 24px #0b234030}
+.site-header .brand-logo,.site-footer .brand-logo{background:white;border-radius:12px}
+.nav-links a:hover,.nav-links a.current{color:#ffad70}
+.nav-links a.current:after{background:var(--gp-orange)}
+.login-link{background:var(--gp-orange);color:var(--gp-navy-deep);border-color:var(--gp-orange)}
+.login-link:hover{background:#ff943f}
+.avatar-button{background:white;color:var(--gp-navy)}
+.dropdown{color:var(--gp-navy)}
+.mobile-nav{background:var(--gp-navy);color:white}
+.hero{background:linear-gradient(120deg,var(--gp-navy-deep),var(--gp-navy));color:white}
+.hero h1 em{color:#ff9b51}
+.hero-description,.hero-trust{color:#d4e0ee}
+.hero-trust strong{color:white}
+.hero-copy .eyebrow{color:#ffad70}
+.hero-copy .text-link{color:white;border-color:#ffffff70}
+.hero-float,.hero-search{color:var(--gp-navy);background:white}
+.avatar-stack img{border-color:var(--gp-navy)}
+.button-primary{background:var(--gp-orange);color:var(--gp-navy-deep)}
+.button-primary:hover{background:#ff943f}
+.button-outline{border-color:#b4c5d8;color:var(--gp-navy)}
+.button-light{background:#edf3fa;color:var(--gp-navy)}
+.orange{color:#c64d0c}
+.eyebrow{color:#bc4c0d}
+.page-intro{background:var(--gp-navy);color:white}
+.page-intro .eyebrow{color:#ffad70}
+.page-intro p:not(.eyebrow){color:#d4e0ee}
+.auth-visual{background:linear-gradient(150deg,var(--gp-navy),var(--gp-navy-deep));color:white}
+.auth-visual .eyebrow{color:#ffad70}
+.auth-visual>p:last-child{color:#d4e0ee}
+.why-section,.contact-panel{background:var(--gp-navy-deep);color:white}
+.cta-section{background:var(--gp-navy);color:white;border-left:5px solid var(--gp-orange)}
+.cta-section .eyebrow{color:#ffad70}
+.site-footer{background:var(--gp-navy-deep);color:white;border-top:4px solid var(--gp-orange)}
+.footer-grid p,.footer-grid>div>a:not(.brand),.footer-tag,.footer-bottom{color:#d0dced}
+.footer-bottom,.footer-cta{border-color:#ffffff30}
+.footer-grid a:hover{color:#ffad70!important}
+.dashboard-sidebar nav a.active{background:#edf3fa;color:var(--gp-navy);border-left:3px solid var(--gp-orange)}
+.dashboard-body{background:#f1f5fa}
+.mobile-bottom-nav{border-top-color:#c5d3e3}
+.mobile-bottom-nav a[aria-current=page]{color:var(--gp-navy);background:#fff0e5;border-bottom:2px solid var(--gp-orange)}
+.tile-icon.blue,.tile-icon.green,.tile-icon.pink{background:linear-gradient(135deg,#245485,var(--gp-navy-deep))}
+.tile-icon.purple,.tile-icon.amber,.tile-icon.orange{background:linear-gradient(135deg,#ff9b51,#dc5c12);color:var(--gp-navy-deep)}
+@media(max-width:700px){.transaction-catalog,.mobile-menu-page,.mobile-home-menu .mobile-menu-panel{background:var(--gp-navy-deep)}.transaction-catalog .property-card,.transaction-catalog input,.transaction-catalog select,.transaction-catalog .filter-sidebar{background:var(--gp-navy)}.transaction-catalog .page-intro{background:transparent}.site-header .brand-logo{height:68px}.site-footer .brand-logo{height:68px}}
+.site-header .brand-logo,.site-footer .brand-logo{background:transparent;border-radius:0}
+.site-header{background:white;color:var(--gp-navy)}.nav-links a:hover,.nav-links a.current{color:#c64d0c}.site-footer{background:white;color:var(--gp-navy);border-top:4px solid var(--gp-orange)}.footer-grid p,.footer-grid>div>a:not(.brand),.footer-tag,.footer-bottom{color:#526780}.footer-bottom,.footer-cta{border-color:#ced9e5}.footer-grid a:hover{color:#c64d0c!important}
+.button-primary,.login-link{color:#fff}
