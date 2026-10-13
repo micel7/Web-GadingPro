@@ -73,8 +73,14 @@ return new class extends Migration
 
     public function down(): void
     {
-        foreach (['favorites', 'property_facilities', 'facilities', 'property_images', 'properties'] as $table) {
+        foreach (
+            ['favorites', 'property_facilities', 'facilities', 'property_images', 'properties'] as $table
+        ) {
             Schema::dropIfExists($table);
-        }Schema::table('users', fn (Blueprint $t) => $t->dropColumn(['role', 'phone', 'position', 'bio', 'photo']));
+        }
+        Schema::table(
+            'users',
+            fn (Blueprint $t) => $t->dropColumn(['role', 'phone', 'position', 'bio', 'photo']),
+        );
     }
 };

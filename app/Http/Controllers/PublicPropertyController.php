@@ -12,7 +12,40 @@ class PublicPropertyController extends Controller
 {
     public function home()
     {
-        return view('home', ['featured' => Property::with(['images', 'agent'])->where('approval_status', 'approved')->where('status', 'active')->withCount('views')->orderByDesc('views_count')->latest()->take(6)->get(), 'special' => Property::with(['images', 'agent'])->where('approval_status', 'approved')->where('status', 'active')->whereNotNull('recommendation_category')->latest()->take(6)->get(), 'completed' => Property::with(['images', 'agent'])->where('approval_status', 'approved')->whereIn('status', ['sold', 'rented'])->latest()->take(3)->get(), 'agents' => User::where('role', 'agent')->withCount(['properties' => fn ($q) => $q->where('approval_status', 'approved')->where('status', 'active')])->take(3)->get(), 'activeCount' => Property::where('status', 'active')->count(), 'agentCount' => User::where('role', 'agent')->count(), 'completedCount' => Property::whereIn('status', ['sold', 'rented'])->count()]);
+        return view('home', [
+            'featured' => Property::with(['images', 'agent'])
+                ->where('approval_status', 'approved')
+                ->where('status', 'active')
+                ->withCount('views')
+                ->orderByDesc('views_count')
+                ->latest()
+                ->take(6)
+                ->get(),
+            'special' => Property::with(['images', 'agent'])
+                ->where('approval_status', 'approved')
+                ->where('status', 'active')
+                ->whereNotNull('recommendation_category')
+                ->latest()
+                ->take(6)
+                ->get(),
+            'completed' => Property::with(['images', 'agent'])
+                ->where('approval_status', 'approved')
+                ->whereIn('status', ['sold', 'rented'])
+                ->latest()
+                ->take(3)
+                ->get(),
+            'agents' => User::where('role', 'agent')
+                ->withCount([
+                    'properties' => fn ($q) => $q
+                        ->where('approval_status', 'approved')
+                        ->where('status', 'active'),
+                ])
+                ->take(3)
+                ->get(),
+            'activeCount' => Property::where('status', 'active')->count(),
+            'agentCount' => User::where('role', 'agent')->count(),
+            'completedCount' => Property::whereIn('status', ['sold', 'rented'])->count(),
+        ]);
     }
 
     public function sell(Request $r)
@@ -31,13 +64,35 @@ class PublicPropertyController extends Controller
 
     public function index(Request $r)
     {
-        $rules = ['keyword' => 'nullable|string|max:150', 'location' => 'nullable|string|max:100', 'transaction_type' => ['nullable', Rule::in(['sell', 'rent'])], 'property_type' => ['nullable', Rule::in(Property::TYPES)], 'certificate' => ['nullable', Rule::in(Property::CERTIFICATES)], 'furnishing' => ['nullable', Rule::in(Property::FURNISHINGS)], 'sort' => ['nullable', Rule::in(['latest', 'price_asc', 'price_desc'])], 'status' => ['nullable', Rule::in(['active', 'sold', 'rented'])]];
-        foreach (['min_price', 'max_price', 'bedrooms', 'bathrooms', 'min_land_area', 'max_land_area', 'min_building_area', 'max_building_area'] as $field) {
+        $rules = [
+            'keyword' => 'nullable|string|max:150',
+            'location' => 'nullable|string|max:100',
+            'transaction_type' => ['nullable', Rule::in(['sell', 'rent'])],
+            'property_type' => ['nullable', Rule::in(Property::TYPES)],
+            'certificate' => ['nullable', Rule::in(Property::CERTIFICATES)],
+            'furnishing' => ['nullable', Rule::in(Property::FURNISHINGS)],
+            'sort' => ['nullable', Rule::in(['latest', 'price_asc', 'price_desc'])],
+            'status' => ['nullable', Rule::in(['active', 'sold', 'rented'])],
+        ];
+        foreach (
+            [
+                'min_price',
+                'max_price',
+                'bedrooms',
+                'bathrooms',
+                'min_land_area',
+                'max_land_area',
+                'min_building_area',
+                'max_building_area',
+            ] as $field
+        ) {
             $rules[$field] = 'nullable|numeric|min:0';
         }
         $r->validate($rules);
         $q = Property::with(['images', 'agent'])->visible();
-        foreach (['transaction_type', 'property_type', 'certificate', 'furnishing', 'status'] as $field) {
+        foreach (
+            ['transaction_type', 'property_type', 'certificate', 'furnishing', 'status'] as $field
+        ) {
             if ($r->filled($field)) {
                 $q->where($field, $r->input($field));
             }
@@ -47,16 +102,27 @@ class PublicPropertyController extends Controller
         }
         if ($r->filled('keyword')) {
             $word = '%'.$r->input('keyword').'%';
-            $q->where(fn ($q) => $q->where('title', 'like', $word)->orWhere('listing_code', 'like', $word)->orWhere('description', 'like', $word));
+            $q->where(
+                fn ($q) => $q
+                    ->where('title', 'like', $word)
+                    ->orWhere('listing_code', 'like', $word)
+                    ->orWhere('description', 'like', $word),
+            );
         }
         if ($r->filled('location')) {
             $loc = '%'.$r->input('location').'%';
-            $q->where(fn ($q) => $q->where('area', 'like', $loc)->orWhere('city', 'like', $loc)->orWhere('address', 'like', $loc));
+            $q->where(
+                fn ($q) => $q
+                    ->where('area', 'like', $loc)
+                    ->orWhere('city', 'like', $loc)
+                    ->orWhere('address', 'like', $loc),
+            );
         }
         foreach (['price', 'land_area', 'building_area'] as $field) {
             if ($r->filled('min_'.$field)) {
                 $q->where($field, '>=', $r->input('min_'.$field));
-            }if ($r->filled('max_'.$field)) {
+            }
+            if ($r->filled('max_'.$field)) {
                 $q->where($field, '<=', $r->input('max_'.$field));
             }
         }
@@ -66,7 +132,9 @@ class PublicPropertyController extends Controller
             }
         }
         match ($r->input('sort')) {
-            'price_asc' => $q->orderBy('price'),'price_desc' => $q->orderByDesc('price'),default => $q->latest()
+            'price_asc' => $q->orderBy('price'),
+            'price_desc' => $q->orderByDesc('price'),
+            default => $q->latest(),
         };
 
         return view('properties.index', ['properties' => $q->paginate(9)->withQueryString()]);
@@ -74,12 +142,31 @@ class PublicPropertyController extends Controller
 
     public function show(Request $request, Property $property)
     {
-        abort_unless($property->approval_status === 'approved' && in_array($property->status, ['active', 'sold', 'rented']), 404);
+        abort_unless(
+            $property->approval_status === 'approved' &&
+                in_array($property->status, ['active', 'sold', 'rented']),
+            404,
+        );
         $property->load(['images', 'agent']);
         if (in_array($request->user()->role, ['customer', 'external_agent'], true)) {
-            PropertyView::create(['property_id' => $property->id, 'user_id' => $request->user()->id, 'viewed_at' => now()]);
+            PropertyView::create([
+                'property_id' => $property->id,
+                'user_id' => $request->user()->id,
+                'viewed_at' => now(),
+            ]);
         }
 
-        return view('properties.show', ['property' => $property, 'recommendations' => Property::with(['images', 'agent'])->where('approval_status', 'approved')->where('status', 'active')->where('id', '!=', $property->id)->orderByRaw('CASE WHEN property_type = ? THEN 0 ELSE 1 END', [$property->property_type])->take(3)->get()]);
+        return view('properties.show', [
+            'property' => $property,
+            'recommendations' => Property::with(['images', 'agent'])
+                ->where('approval_status', 'approved')
+                ->where('status', 'active')
+                ->where('id', '!=', $property->id)
+                ->orderByRaw('CASE WHEN property_type = ? THEN 0 ELSE 1 END', [
+                    $property->property_type,
+                ])
+                ->take(3)
+                ->get(),
+        ]);
     }
 }

@@ -26,6 +26,14 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('property_views');
-        Schema::table('properties', fn (Blueprint $t) => $t->dropColumn(['recommendation_category', 'land_dimensions', 'facing', 'surroundings']));
+        Schema::table(
+            'properties',
+            fn (Blueprint $t) => $t->dropColumn([
+                'recommendation_category',
+                'land_dimensions',
+                'facing',
+                'surroundings',
+            ]),
+        );
     }
 };

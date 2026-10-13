@@ -18,14 +18,17 @@ class AuthController extends Controller
     {
         $request->authenticate();
 
-        return in_array($request->user()->role, ['customer', 'external_agent'], true) ? redirect()->intended('/') : redirect($request->user()->dashboardUrl());
+        return in_array($request->user()->role, ['customer', 'external_agent'], true)
+            ? redirect()->intended('/')
+            : redirect($request->user()->dashboardUrl());
     }
 
     public function register(RegisterRequest $request)
     {
         $data = $request->safe()->except('account_type');
         $user = new User($data);
-        $user->role = $request->input('account_type') === 'external_agent' ? 'external_agent' : 'customer';
+        $user->role =
+            $request->input('account_type') === 'external_agent' ? 'external_agent' : 'customer';
         $user->save();
         Auth::login($user);
         $request->session()->regenerate();
@@ -47,18 +50,39 @@ class AuthController extends Controller
         $request->validate(['email' => 'required|email']);
         Password::sendResetLink($request->only('email'));
 
-        return back()->with('success', 'Jika email terdaftar, tautan reset password telah dikirim.');
+        return back()->with(
+            'success',
+            'Jika email terdaftar, tautan reset password telah dikirim.',
+        );
     }
 
     public function reset(Request $request)
     {
-        $request->validate(['token' => 'required', 'email' => 'required|email', 'password' => ['required', 'confirmed', \Illuminate\Validation\Rules\Password::min(8)->letters()->numbers()]]);
-        $status = Password::reset($request->only('email', 'password', 'password_confirmation', 'token'), function (User $user, string $password) {
-            $user->forceFill(['password' => Hash::make($password), 'remember_token' => Str::random(60)])->save();
-            $user->sessionsCleanup();
-            event(new PasswordReset($user));
-        });
+        $request->validate([
+            'token' => 'required',
+            'email' => 'required|email',
+            'password' => [
+                'required',
+                'confirmed',
+                \Illuminate\Validation\Rules\Password::min(8)->letters()->numbers(),
+            ],
+        ]);
+        $status = Password::reset(
+            $request->only('email', 'password', 'password_confirmation', 'token'),
+            function (User $user, string $password) {
+                $user
+                    ->forceFill([
+                        'password' => Hash::make($password),
+                        'remember_token' => Str::random(60),
+                    ])
+                    ->save();
+                $user->sessionsCleanup();
+                event(new PasswordReset($user));
+            },
+        );
 
-        return $status === Password::PASSWORD_RESET ? redirect('/login')->with('success', 'Password berhasil diperbarui.') : back()->withErrors(['email' => __($status)]);
+        return $status === Password::PASSWORD_RESET
+            ? redirect('/login')->with('success', 'Password berhasil diperbarui.')
+            : back()->withErrors(['email' => __($status)]);
     }
 }

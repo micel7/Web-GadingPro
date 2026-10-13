@@ -10,26 +10,87 @@ class PropertyRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->route('property') ? $this->user()->can('update', $this->route('property')) : $this->user()->can('create', Property::class);
+        return $this->route('property')
+            ? $this->user()->can('update', $this->route('property'))
+            : $this->user()->can('create', Property::class);
+    }
+
+    protected function prepareForValidation(): void
+    {
+        // Accept Indonesian thousands separators, keeping the database value numeric.
+        $price = $this->input('price');
+        if (is_string($price) && preg_match('/^\d{1,3}(\.\d{3})+$/', $price)) {
+            $this->merge(['price' => str_replace('.', '', $price)]);
+        }
     }
 
     public function rules(): array
     {
         return [
-            'agent_id' => [Rule::requiredIf($this->user()->role === 'admin' && ! $this->route('property')), 'nullable', 'integer', Rule::exists('users', 'id')->where('role', 'agent')],
-            'title' => ['required', 'string', 'max:180'], 'description' => ['required', 'string', 'max:15000'], 'transaction_type' => ['required', Rule::in(['sell', 'rent'])], 'property_type' => ['required', Rule::in(Property::TYPES)], 'price' => ['required', 'numeric', 'min:1', 'max:99999999999999'],
-            'address' => ['required', 'string', 'max:255'], 'area' => ['required', 'string', 'max:100'], 'city' => ['required', 'string', 'max:100'], 'province' => ['required', 'string', 'max:100'], 'postal_code' => ['nullable', 'regex:/^[0-9]{5}$/'],
-            'bedrooms' => ['required', 'integer', 'min:0', 'max:100'], 'bathrooms' => ['required', 'integer', 'min:0', 'max:100'], 'land_area' => ['required', 'numeric', 'min:0', 'max:99999999'], 'building_area' => ['required', 'numeric', 'min:0', 'max:99999999'], 'floors' => ['required', 'integer', 'min:0', 'max:200'], 'electricity' => ['required', 'integer', 'min:0', 'max:10000000'], 'garage' => ['required', 'integer', 'min:0', 'max:1000'], 'carport' => ['required', 'integer', 'min:0', 'max:1000'],
-            'certificate' => ['required', Rule::in(Property::CERTIFICATES)], 'furnishing' => ['required', Rule::in(Property::FURNISHINGS)], 'status' => ['required', Rule::in(array_keys(Property::STATUSES)), function ($a, $v, $fail) {
-                if (($v === 'sold' && $this->transaction_type !== 'sell') || ($v === 'rented' && $this->transaction_type !== 'rent')) {
-                    $fail('Status harus sesuai dengan jenis transaksi.');
-                }
-            }],
+            'agent_id' => [
+                Rule::requiredIf($this->user()->role === 'admin' && ! $this->route('property')),
+                'nullable',
+                'integer',
+                Rule::exists('users', 'id')->where('role', 'agent'),
+            ],
+            'title' => ['required', 'string', 'max:180'],
+            'description' => ['required', 'string', 'max:15000'],
+            'transaction_type' => ['required', Rule::in(['sell', 'rent'])],
+            'property_type' => ['required', Rule::in(Property::TYPES)],
+            'price' => ['required', 'numeric', 'min:1', 'max:99999999999999'],
+            'address' => ['required', 'string', 'max:255'],
+            'area' => ['required', 'string', 'max:100'],
+            'city' => ['required', 'string', 'max:100'],
+            'province' => ['required', 'string', 'max:100'],
+            'postal_code' => ['nullable', 'regex:/^[0-9]{5}$/'],
+            'bedrooms' => ['required', 'integer', 'min:0', 'max:100'],
+            'bathrooms' => ['required', 'integer', 'min:0', 'max:100'],
+            'land_area' => ['required', 'numeric', 'min:0', 'max:99999999'],
+            'building_area' => ['required', 'numeric', 'min:0', 'max:99999999'],
+            'floors' => ['required', 'integer', 'min:0', 'max:200'],
+            'electricity' => ['required', 'integer', 'min:0', 'max:10000000'],
+            'garage' => ['required', 'integer', 'min:0', 'max:1000'],
+            'carport' => ['required', 'integer', 'min:0', 'max:1000'],
+            'certificate' => ['required', Rule::in(Property::CERTIFICATES)],
+            'furnishing' => ['required', Rule::in(Property::FURNISHINGS)],
+            'status' => [
+                'required',
+                Rule::in(array_keys(Property::STATUSES)),
+                function ($a, $v, $fail) {
+                    if (
+                        ($v === 'sold' && $this->transaction_type !== 'sell') ||
+                        ($v === 'rented' && $this->transaction_type !== 'rent')
+                    ) {
+                        $fail('Status harus sesuai dengan jenis transaksi.');
+                    }
+                },
+            ],
             'recommendation_category' => ['nullable', Rule::in(Property::RECOMMENDATIONS)],
             'land_dimensions' => ['nullable', 'string', 'max:100'],
             'facing' => ['nullable', Rule::in(Property::FACINGS)],
             'surroundings' => ['nullable', Rule::in(Property::SURROUNDINGS)],
-            'is_featured' => ['sometimes', 'boolean'], 'facilities' => ['array'], 'facilities.*' => ['integer', 'exists:facilities,id'], 'images' => ['array', 'max:12'], 'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'], 'cover_index' => ['nullable', 'integer', 'min:0', 'max:11'], 'cover_image_id' => ['nullable', 'integer', Rule::exists('property_images', 'id')->where('property_id', $this->route('property')?->id ?? 0)], 'remove_images' => ['array'], 'remove_images.*' => ['integer', Rule::exists('property_images', 'id')->where('property_id', $this->route('property')?->id ?? 0)],
+            'is_featured' => ['sometimes', 'boolean'],
+            'facilities' => ['array'],
+            'facilities.*' => ['integer', 'exists:facilities,id'],
+            'images' => ['array', 'max:12'],
+            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'cover_index' => ['nullable', 'integer', 'min:0', 'max:11'],
+            'cover_image_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('property_images', 'id')->where(
+                    'property_id',
+                    $this->route('property')?->id ?? 0,
+                ),
+            ],
+            'remove_images' => ['array'],
+            'remove_images.*' => [
+                'integer',
+                Rule::exists('property_images', 'id')->where(
+                    'property_id',
+                    $this->route('property')?->id ?? 0,
+                ),
+            ],
         ];
     }
 }

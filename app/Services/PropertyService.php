@@ -18,16 +18,49 @@ class PropertyService
         try {
             $result = DB::transaction(function () use ($request, $property, &$stored, &$delete) {
                 $new = ! $property;
-                $property ??= new Property;
-                $data = $request->safe()->except(['images', 'facilities', 'cover_index', 'cover_image_id', 'remove_images', 'agent_id']);
-                $data['is_featured'] = $request->user()->role === 'admin' ? $request->boolean('is_featured') : ($property->is_featured ?? false);
-                $data['published_at'] = $data['status'] === 'active' ? ($property->published_at ?? now()) : $property->published_at;
+                if ($property) {
+                    $property = Property::whereKey($property->id)->lockForUpdate()->firstOrFail();
+                } else {
+                    $property = new Property;
+                }
+                $retained = $new
+                    ? 0
+                    : $property
+                        ->images()
+                        ->whereNotIn('id', $request->input('remove_images', []))
+                        ->count();
+                if ($retained + count($request->file('images', [])) > 12) {
+                    throw ValidationException::withMessages([
+                        'images' => 'Maksimal 12 foto total per listing. Hapus foto lama sebelum menambah foto baru.',
+                    ]);
+                }
+                $data = $request
+                    ->safe()
+                    ->except([
+                        'images',
+                        'facilities',
+                        'cover_index',
+                        'cover_image_id',
+                        'remove_images',
+                        'agent_id',
+                    ]);
+                $data['is_featured'] =
+                    $request->user()->role === 'admin'
+                        ? $request->boolean('is_featured')
+                        : $property->is_featured ?? false;
+                $data['published_at'] =
+                    $data['status'] === 'active'
+                        ? $property->published_at ?? now()
+                        : $property->published_at;
                 $property->fill($data);
                 $property->approval_status = 'pending';
                 $property->approval_note = null;
                 $property->reviewed_at = null;
                 if ($new) {
-                    $property->agent_id = $request->user()->role === 'admin' ? $request->integer('agent_id') : $request->user()->id;
+                    $property->agent_id =
+                        $request->user()->role === 'admin'
+                            ? $request->integer('agent_id')
+                            : $request->user()->id;
                     $property->slug = Str::slug($data['title']).'-'.Str::lower(Str::random(8));
                     $property->listing_code = 'PENDING-'.Str::uuid();
                 }
@@ -36,24 +69,32 @@ class PropertyService
                 }
                 $property->save();
                 if ($new) {
-                    $property->listing_code = 'GPSBY-'.str_pad($property->id, 6, '0', STR_PAD_LEFT);
+                    $property->listing_code =
+                        'GPSBY-'.str_pad($property->id, 6, '0', STR_PAD_LEFT);
                     $property->save();
                 }
                 if ($request->has('facilities')) {
                     $property->facilities()->sync($request->input('facilities', []));
                 }
-                foreach ($property->images()->whereIn('id', $request->input('remove_images', []))->get() as $image) {
+                foreach (
+                    $property->images()->whereIn('id', $request->input('remove_images', []))->get() as $image
+                ) {
                     $delete[] = $image->path;
                     $image->delete();
                 }
                 if ($request->filled('cover_image_id')) {
                     $property->images()->update(['is_cover' => false]);
-                    $property->images()->whereKey($request->integer('cover_image_id'))->update(['is_cover' => true]);
+                    $property
+                        ->images()
+                        ->whereKey($request->integer('cover_image_id'))
+                        ->update(['is_cover' => true]);
                 }
                 $files = $request->file('images', []);
                 $coverIndex = $request->integer('cover_index', 0);
-                if (count($files) && ($coverIndex >= count($files))) {
-                    throw ValidationException::withMessages(['cover_index' => 'Pilihan cover tidak valid.']);
+                if (count($files) && $coverIndex >= count($files)) {
+                    throw ValidationException::withMessages([
+                        'cover_index' => 'Pilihan cover tidak valid.',
+                    ]);
                 }
                 if (count($files)) {
                     $property->images()->update(['is_cover' => false]);
@@ -61,10 +102,19 @@ class PropertyService
                 foreach ($files as $i => $file) {
                     $imagePath = $file->store('properties', 'public');
                     $stored[] = $imagePath;
-                    $property->images()->create(['path' => $imagePath, 'is_cover' => $i === $coverIndex, 'sort_order' => $i]);
+                    $property
+                        ->images()
+                        ->create([
+                            'path' => $imagePath,
+                            'is_cover' => $i === $coverIndex,
+                            'sort_order' => $i,
+                        ]);
                 }
                 if (! $property->images()->where('is_cover', true)->exists()) {
-                    $property->images()->first()?->update(['is_cover' => true]);
+                    $property
+                        ->images()
+                        ->first()
+                        ?->update(['is_cover' => true]);
                 }
 
                 return $property;
@@ -84,7 +134,11 @@ class PropertyService
 
     public function delete(Property $property): void
     {
-        $paths = $property->images()->pluck('path')->filter(fn ($p) => ! str_starts_with($p, 'seed/'))->all();
+        $paths = $property
+            ->images()
+            ->pluck('path')
+            ->filter(fn ($p) => ! str_starts_with($p, 'seed/'))
+            ->all();
         DB::transaction(fn () => $property->delete());
         Storage::disk('public')->delete($paths);
     }

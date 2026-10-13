@@ -9,20 +9,60 @@ class Property extends Model
 {
     use HasFactory;
 
-    const TYPES = ['Rumah', 'Apartemen', 'Tanah', 'Gudang', 'Ruko', 'Hotel', 'Villa', 'Office', 'Gedung', 'Kios', 'Pabrik', 'Kost', 'Condotel'];
+    const TYPES = [
+        'Rumah',
+        'Apartemen',
+        'Tanah',
+        'Gudang',
+        'Ruko',
+        'Hotel',
+        'Villa',
+        'Office',
+        'Gedung',
+        'Kios',
+        'Pabrik',
+        'Kost',
+        'Condotel',
+    ];
 
-    const RECOMMENDATIONS = ['Jual cepat', 'Baru renovasi', 'Harga spesial', 'Lokasi strategis', 'Siap huni'];
+    const RECOMMENDATIONS = [
+        'Butuh Cepat',
+        'Harga Bawah Pasar',
+        'Baru Renovasi',
+    ];
 
-    const SURROUNDINGS = ['Kawasan perumahan', 'Kawasan pendidikan', 'Kawasan industri', 'Kawasan bisnis', 'Kawasan pergudangan', 'Pinggir jalan utama'];
+    const SURROUNDINGS = [
+        'Kawasan perumahan',
+        'Kawasan pendidikan',
+        'Kawasan industri',
+        'Kawasan bisnis',
+        'Kawasan pergudangan',
+        'Pinggir jalan utama',
+    ];
 
-    const FACINGS = ['Utara', 'Timur laut', 'Timur', 'Tenggara', 'Selatan', 'Barat daya', 'Barat', 'Barat laut'];
+    const FACINGS = [
+        'Utara',
+        'Timur laut',
+        'Timur',
+        'Tenggara',
+        'Selatan',
+        'Barat daya',
+        'Barat',
+        'Barat laut',
+    ];
 
     public function views()
     {
         return $this->hasMany(PropertyView::class);
     }
 
-    const STATUSES = ['draft' => 'Draft', 'active' => 'Aktif', 'sold' => 'Terjual', 'rented' => 'Tersewa', 'inactive' => 'Nonaktif'];
+    const STATUSES = [
+        'draft' => 'Draft',
+        'active' => 'Aktif',
+        'sold' => 'Terjual',
+        'rented' => 'Tersewa',
+        'inactive' => 'Nonaktif',
+    ];
 
     const CERTIFICATES = ['SHM', 'HGB', 'SHMSRS', 'Lainnya'];
 
@@ -62,7 +102,9 @@ class Property extends Model
 
     public function scopeVisible($q)
     {
-        return $q->where('approval_status', 'approved')->whereIn('status', ['active', 'sold', 'rented']);
+        return $q
+            ->where('approval_status', 'approved')
+            ->whereIn('status', ['active', 'sold', 'rented']);
     }
 
     public function getCoverUrlAttribute(): string
@@ -79,7 +121,9 @@ class Property extends Model
 
     public function getPriceLabelAttribute(): string
     {
-        return 'Rp '.number_format((float) $this->price, 0, ',', '.').($this->transaction_type === 'rent' ? ' / tahun' : '');
+        return 'Rp '.
+            number_format((float) $this->price, 0, ',', '.').
+            ($this->transaction_type === 'rent' ? ' / tahun' : '');
     }
 
     public function getTransactionLabelAttribute(): string

@@ -34,6 +34,9 @@ return new class extends Migration
     {
         Schema::dropIfExists('agent_revenues');
         Schema::table('users', fn (Blueprint $t) => $t->dropColumn('joined_at'));
-        Schema::table('properties', fn (Blueprint $t) => $t->dropColumn(['approval_status', 'approval_note', 'reviewed_at']));
+        Schema::table(
+            'properties',
+            fn (Blueprint $t) => $t->dropColumn(['approval_status', 'approval_note', 'reviewed_at']),
+        );
     }
 };

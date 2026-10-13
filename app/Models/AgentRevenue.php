@@ -10,7 +10,12 @@ class AgentRevenue extends Model
 
     protected function casts(): array
     {
-        return ['contract_date' => 'date', 'deal_price' => 'decimal:2', 'fee_percent' => 'decimal:2', 'fee_amount' => 'decimal:2'];
+        return [
+            'contract_date' => 'date',
+            'deal_price' => 'decimal:2',
+            'fee_percent' => 'decimal:2',
+            'fee_amount' => 'decimal:2',
+        ];
     }
 
     public function agent()

@@ -17,25 +17,44 @@ class ManagedPropertyController extends Controller
         $q = Property::with(['images', 'agent'])->withCount('views');
         if ($r->user()->role === 'agent') {
             $q->where('agent_id', $r->user()->id);
-        }if ($r->filled('keyword')) {
+        }
+        if ($r->filled('keyword')) {
             $q->where('title', 'like', '%'.mb_substr($r->string('keyword'), 0, 150).'%');
         }
 
-        return view('dashboard.properties', ['properties' => $q->latest()->paginate(12)->withQueryString()]);
+        return view('dashboard.properties', [
+            'properties' => $q->latest()->paginate(12)->withQueryString(),
+        ]);
     }
 
     public function create()
     {
         Gate::authorize('create', Property::class);
 
-        return view('dashboard.form', ['property' => new Property(['city' => 'Surabaya', 'province' => 'Jawa Timur', 'status' => 'draft', 'floors' => 2, 'electricity' => 2200, 'transaction_type' => 'sell']), 'facilities' => Facility::all(), 'agents' => auth()->user()->role === 'admin' ? User::where('role', 'agent')->orderBy('name')->pluck('name', 'id')->all() : []]);
+        return view('dashboard.form', [
+            'property' => new Property([
+                'city' => 'Surabaya',
+                'province' => 'Jawa Timur',
+                'status' => 'draft',
+                'floors' => 2,
+                'electricity' => 2200,
+                'transaction_type' => 'sell',
+            ]),
+            'facilities' => Facility::all(),
+            'agents' => auth()->user()->role === 'admin'
+                    ? User::where('role', 'agent')->orderBy('name')->pluck('name', 'id')->all()
+                    : [],
+        ]);
     }
 
     public function store(PropertyRequest $r, PropertyService $service)
     {
         $service->save($r);
 
-        return redirect('/'.$r->user()->role.'/properties')->with('success', 'Listing berhasil ditambahkan.');
+        return redirect('/'.$r->user()->role.'/properties')->with(
+            'success',
+            'Listing berhasil ditambahkan.',
+        );
     }
 
     public function edit(Property $property)
@@ -43,14 +62,23 @@ class ManagedPropertyController extends Controller
         Gate::authorize('update', $property);
         $property->load(['images', 'facilities']);
 
-        return view('dashboard.form', ['property' => $property, 'facilities' => Facility::all(), 'agents' => auth()->user()->role === 'admin' ? User::where('role', 'agent')->orderBy('name')->pluck('name', 'id')->all() : []]);
+        return view('dashboard.form', [
+            'property' => $property,
+            'facilities' => Facility::all(),
+            'agents' => auth()->user()->role === 'admin'
+                    ? User::where('role', 'agent')->orderBy('name')->pluck('name', 'id')->all()
+                    : [],
+        ]);
     }
 
     public function update(PropertyRequest $r, Property $property, PropertyService $service)
     {
         $service->save($r, $property);
 
-        return redirect('/'.$r->user()->role.'/properties')->with('success', 'Listing berhasil diperbarui.');
+        return redirect('/'.$r->user()->role.'/properties')->with(
+            'success',
+            'Listing berhasil diperbarui.',
+        );
     }
 
     public function destroy(Request $r, Property $property, PropertyService $service)

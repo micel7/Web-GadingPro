@@ -1,0 +1,7 @@
+{
+    "indentSize": 4,
+    "wrapLineLength": 100,
+    "wrapAttributes": "force-expand-multiline",
+    "endOfLine": "LF",
+    "phpVersion": "8.2"
+}

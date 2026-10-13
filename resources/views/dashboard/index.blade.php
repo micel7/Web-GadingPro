@@ -1,1 +1,69 @@
-<x-layout title="Dashboard" dashboard><div class="section-heading"><div><p class="eyebrow">SELAMAT DATANG KEMBALI</p><h1>Halo, {{ explode(' ',auth()->user()->name)[0] }}.</h1><p class="muted">Kelola listing dan peluang properti Anda hari ini.</p></div>@if(auth()->user()->role==='agent')<x-button :href="route('agent.properties.create')">+ Tambah listing</x-button>@endif</div><div class="dashboard-stats">@foreach($stats as $label=>$value)<x-statistics-card :label="$label" :value="$value"/>@endforeach</div><section class="panel"><div class="section-heading"><h2>{{ auth()->user()->role==='admin'?'Listing terbaru semua agent':'Listing terbaru saya' }}</h2><a class="orange" href="{{ url('/'.auth()->user()->role.'/properties') }}">Lihat semua ↗</a></div><x-listing-table :properties="$properties"/></section>@if(auth()->user()->role==='admin')<section class="panel"><h2>Aktivitas view customer</h2><p class="muted">{{ $viewTotal }} view detail listing · Setiap pembukaan detail oleh customer dihitung satu view.</p><div class="table-scroll"><table><thead><tr><th>Pengguna / Role</th><th>Email / telepon</th><th>Listing</th><th>Waktu dilihat</th></tr></thead><tbody>@forelse($customerViews as $view)<tr><td>{{ $view->customer->name }}<small>{{ $view->customer->role_label }}</small></td><td>{{ $view->customer->email }}<small>{{ $view->customer->phone ?: '—' }}</small></td><td><a href="{{ route('properties.show',$view->property) }}">{{ $view->property->title }}</a><small>{{ $view->property->listing_code }}</small></td><td>{{ $view->viewed_at->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB</td></tr>@empty<tr><td colspan="4">Belum ada customer yang membuka detail listing.</td></tr>@endforelse</tbody></table></div><x-pagination :items="$customerViews"/></section>@endif</x-layout>
+<x-layout
+    title="Dashboard"
+    dashboard
+>
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">SELAMAT DATANG KEMBALI</p>
+            <h1>Halo, {{ explode(' ', auth()->user()->name)[0] }}.</h1>
+            <p class="muted">Kelola listing dan peluang properti Anda hari ini.</p>
+        </div>
+        @if (auth()->user()->role === 'agent')
+            <x-button :href="route('agent.properties.create')">+ Tambah listing</x-button>
+        @endif
+    </div>
+    <div class="dashboard-stats">
+        @foreach ($stats as $label => $value)
+            <x-statistics-card
+                :label="$label"
+                :value="$value"
+            />
+        @endforeach
+    </div>
+    <section class="panel">
+        <div class="section-heading">
+            <h2>{{ auth()->user()->role === 'admin' ? 'Listing terbaru semua agent' : 'Listing terbaru saya' }}
+            </h2><a
+                class="orange"
+                href="{{ url('/' . auth()->user()->role . '/properties') }}"
+            >Lihat semua ↗</a>
+        </div><x-listing-table :properties="$properties" />
+    </section>
+    @if (auth()->user()->role === 'admin')
+        <section class="panel">
+            <h2>Aktivitas view customer</h2>
+            <p class="muted">{{ $viewTotal }} view detail listing · Setiap pembukaan detail oleh
+                customer dihitung satu view.</p>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Pengguna / Role</th>
+                            <th>Email / telepon</th>
+                            <th>Listing</th>
+                            <th>Waktu dilihat</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($customerViews as $view)
+                            <tr>
+                                <td>{{ $view->customer->name }}<small>{{ $view->customer->role_label }}</small>
+                                </td>
+                                <td>{{ $view->customer->email }}<small>{{ $view->customer->phone ?: '—' }}</small>
+                                </td>
+                                <td><a
+                                        href="{{ route('properties.show', $view->property) }}">{{ $view->property->title }}</a><small>{{ $view->property->listing_code }}</small>
+                                </td>
+                                <td>{{ $view->viewed_at->timezone('Asia/Jakarta')->format('d/m/Y H:i') }}
+                                    WIB</td>
+                        </tr>@empty<tr>
+                                <td colspan="4">Belum ada customer yang membuka detail listing.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div><x-pagination :items="$customerViews" />
+        </section>
+    @endif
+</x-layout>

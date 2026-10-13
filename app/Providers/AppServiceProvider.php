@@ -12,11 +12,18 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer('*', function ($view) {
-            if (auth()->check() && in_array(auth()->user()->role, ['customer', 'external_agent'], true)) {
+            if (
+                auth()->check() &&
+                in_array(auth()->user()->role, ['customer', 'external_agent'], true)
+            ) {
                 $request = request();
                 if (! $request->attributes->has('favoriteIds')) {
-                    $request->attributes->set('favoriteIds', auth()->user()->favorites()->pluck('properties.id')->all());
-                }$view->with('favoriteIds', $request->attributes->get('favoriteIds'));
+                    $request->attributes->set(
+                        'favoriteIds',
+                        auth()->user()->favorites()->pluck('properties.id')->all(),
+                    );
+                }
+                $view->with('favoriteIds', $request->attributes->get('favoriteIds'));
             }
         });
     }

@@ -10,11 +10,20 @@ use Illuminate\Support\Facades\Storage;
 
 class User extends Authenticatable
 {
-    use HasFactory,Notifiable;
+    use HasFactory, Notifiable;
 
     protected $attributes = ['role' => 'customer'];
 
-    protected $fillable = ['name', 'email', 'password', 'phone', 'position', 'bio', 'photo', 'joined_at'];
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+        'phone',
+        'position',
+        'bio',
+        'photo',
+        'joined_at',
+    ];
 
     protected $hidden = ['password', 'remember_token'];
 
@@ -25,7 +34,12 @@ class User extends Authenticatable
 
     public function getRoleLabelAttribute(): string
     {
-        return ['customer' => 'Customer', 'external_agent' => 'Agent eksternal / Co-broke', 'agent' => 'Agent GadingPro', 'admin' => 'Admin'][$this->role] ?? $this->role;
+        return [
+            'customer' => 'Customer',
+            'external_agent' => 'Agent eksternal / Co-broke',
+            'agent' => 'Agent GadingPro',
+            'admin' => 'Admin',
+        ][$this->role] ?? $this->role;
     }
 
     public function listingViews()
@@ -57,19 +71,24 @@ class User extends Authenticatable
 
     public function dashboardUrl(): string
     {
-        return in_array($this->role, ['customer', 'external_agent'], true) ? '/' : '/'.$this->role.'/dashboard';
+        return in_array($this->role, ['customer', 'external_agent'], true)
+            ? '/'
+            : '/'.$this->role.'/dashboard';
     }
 
     public function getPhotoUrlAttribute(): string
     {
-        return $this->photo ? Storage::disk('public')->url($this->photo) : asset('images/agent.svg');
+        return $this->photo
+            ? Storage::disk('public')->url($this->photo)
+            : asset('images/agent.svg');
     }
 
     public function getWhatsappUrlAttribute(): ?string
     {
         if (! $this->phone) {
             return null;
-        }$phone = preg_replace('/\D/', '', $this->phone);
+        }
+        $phone = preg_replace('/\D/', '', $this->phone);
         if (str_starts_with($phone, '0')) {
             $phone = '62'.substr($phone, 1);
         }
