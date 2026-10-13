@@ -33,6 +33,7 @@ class PropertyRequest extends FormRequest
                 'integer',
                 Rule::exists('users', 'id')->where('role', 'agent'),
             ],
+            'market_category' => ['nullable', Rule::in(Property::CATEGORYPROPERTY)],
             'title' => ['required', 'string', 'max:180'],
             'description' => ['required', 'string', 'max:15000'],
             'transaction_type' => ['required', Rule::in(['sell', 'rent'])],

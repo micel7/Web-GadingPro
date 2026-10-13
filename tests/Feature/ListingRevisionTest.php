@@ -69,4 +69,21 @@ class ListingRevisionTest extends TestCase
             ->assertSessionHasErrors('images');
         $this->assertDatabaseCount('property_images', 0);
     }
+    public function test_market_category_is_saved_validated_and_form_fields_are_ordered(): void
+    {
+        $property = Property::factory()->create();
+        $this->actingAs($property->agent);
+        foreach (Property::SATUKATA as $category) {
+            $data = $property->fresh()->toArray();
+            $data['market_category'] = $category;
+            $this->put('/agent/properties/'.$property->slug, $data)
+                ->assertSessionHasNoErrors()->assertRedirect();
+            $this->assertSame($category, $property->fresh()->market_category);
+        }
+        $data['market_category'] = 'Tidak valid';
+        $this->put('/agent/properties/'.$property->slug, $data)
+            ->assertSessionHasErrors('market_category');
+        $this->get('/agent/properties/'.$property->slug.'/edit')->assertOk()
+            ->assertSeeInOrder(['name="market_category"', 'name="transaction_type"', 'name="images[]"', 'name="price"', 'name="title"', 'name="description"'], false);
+    }
 }

@@ -9,6 +9,12 @@ class Property extends Model
 {
     use HasFactory;
 
+    const CATEGORYPROPERTY = [
+        'Baru',
+        'Secondary',
+        'Aset Bank'
+    ];
+
     const TYPES = [
         'Rumah',
         'Apartemen',
@@ -32,23 +38,23 @@ class Property extends Model
     ];
 
     const SURROUNDINGS = [
-        'Kawasan perumahan',
-        'Kawasan pendidikan',
-        'Kawasan industri',
-        'Kawasan bisnis',
-        'Kawasan pergudangan',
-        'Pinggir jalan utama',
+        'Kawasan Perumahan',
+        'Kawasan Pendidikan',
+        'Kawasan Industri',
+        'Kawasan Bisnis',
+        'Kawasan Pergudangan',
+        'Pinggir Jalan Utama',
     ];
 
     const FACINGS = [
         'Utara',
-        'Timur laut',
+        'Timur Laut',
         'Timur',
         'Tenggara',
         'Selatan',
-        'Barat daya',
+        'Barat Daya',
         'Barat',
-        'Barat laut',
+        'Barat Laut',
     ];
 
     public function views()
