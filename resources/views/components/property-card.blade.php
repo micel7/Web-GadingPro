@@ -1,9 +1,21 @@
-@props(['property'])<article
+@props(['property'])
+@php
+    $detailUrl = route('properties.show', $property);
+    if (
+        auth()->check() &&
+        auth()->user()->role === 'agent' &&
+        $property->agent_id === auth()->id() &&
+        ($property->approval_status !== 'approved' ||
+            !in_array($property->status, ['active', 'sold', 'rented']))
+    ) {
+        $detailUrl = route('agent.properties.edit', $property);
+    }
+@endphp<article
     class="property-card"
     data-aos="fade-up"
 >
     <div class="property-image">
-        <a href="{{ route('properties.show', $property) }}">
+        <a href="{{ $detailUrl }}">
             <img
                 src="{{ $property->cover_url }}"
                 alt="{{ $property->is_demo ? 'Ilustrasi ' : '' }}{{ $property->title }}"
@@ -12,13 +24,18 @@
                 height="560"
             >
         </a>
+        @if ($property->recommendation_category)
+            <a
+                class="recommendation-tag"
+                href="{{ route('properties.index', ['recommendation_category' => $property->recommendation_category]) }}"
+                aria-label="Filter rekomendasi {{ $property->recommendation_category }}"
+            >{{ $property->recommendation_category }}</a>
+        @endif
         <span class="mobile-price-overlay">{{ $property->price_label }}</span>
         <div class="card-badges">
             <x-badge
                 :tone="in_array($property->status, ['sold', 'rented']) ? 'navy' : 'default'">{{ in_array($property->status, ['sold', 'rented']) ? strtoupper($property->status_label) : $property->transaction_label }}</x-badge>
-            @if ($property->recommendation_category)
-                <x-badge tone="orange">{{ $property->recommendation_category }}</x-badge>
-            @endif
+
         </div>
         @guest<a
                 class="favorite"
@@ -48,7 +65,7 @@
         <div class="property-content">
             <div class="property-location">⌖ {{ $property->area }}, {{ $property->city }}</div>
             <h3>
-                <a href="{{ route('properties.show', $property) }}">{{ $property->title }}</a>
+                <a href="{{ $detailUrl }}">{{ $property->title }}</a>
             </h3>
             <p class="property-price">{{ $property->price_label }}</p>
             <div class="property-specs">
@@ -68,7 +85,7 @@
                         height="28"
                     >{{ $property->agent->name }}</a>
                 <a
-                    href="{{ route('properties.show', $property) }}"
+                    href="{{ $detailUrl }}"
                     aria-label="Lihat detail {{ $property->title }}"
                 >↗</a>
             </div>

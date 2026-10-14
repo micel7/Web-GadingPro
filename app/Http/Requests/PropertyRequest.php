@@ -73,6 +73,8 @@ class PropertyRequest extends FormRequest
             'is_featured' => ['sometimes', 'boolean'],
             'facilities' => ['array'],
             'facilities.*' => ['integer', 'exists:facilities,id'],
+            'photo_order' => ['sometimes', 'array', 'max:12'],
+            'photo_order.*' => ['string', 'regex:/^(existing|new):[0-9]+$/', 'distinct'],
             'images' => ['array', 'max:12'],
             'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'cover_index' => ['nullable', 'integer', 'min:0', 'max:11'],

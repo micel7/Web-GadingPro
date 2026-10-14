@@ -69,11 +69,12 @@ class ListingRevisionTest extends TestCase
             ->assertSessionHasErrors('images');
         $this->assertDatabaseCount('property_images', 0);
     }
+
     public function test_market_category_is_saved_validated_and_form_fields_are_ordered(): void
     {
         $property = Property::factory()->create();
         $this->actingAs($property->agent);
-        foreach (Property::SATUKATA as $category) {
+        foreach (Property::CATEGORYPROPERTY as $category) {
             $data = $property->fresh()->toArray();
             $data['market_category'] = $category;
             $this->put('/agent/properties/'.$property->slug, $data)
@@ -85,5 +86,39 @@ class ListingRevisionTest extends TestCase
             ->assertSessionHasErrors('market_category');
         $this->get('/agent/properties/'.$property->slug.'/edit')->assertOk()
             ->assertSeeInOrder(['name="market_category"', 'name="transaction_type"', 'name="images[]"', 'name="price"', 'name="title"', 'name="description"'], false);
+    }
+
+    public function test_gallery_order_sets_existing_cover_and_survives_reload(): void
+    {
+        Storage::fake('public');
+        $p = Property::factory()->create();
+        $first = $p->images()->create(['path' => 'seed/first.png', 'is_cover' => true]);
+        $second = $p->images()->create(['path' => 'seed/second.png']);
+        $data = $p->toArray();
+        $data['images'] = [$this->photo()];
+        $data['photo_order'] = ['existing:'.$second->id, 'new:0', 'existing:'.$first->id];
+        $this->actingAs($p->agent)->put('/agent/properties/'.$p->slug, $data)->assertSessionHasNoErrors()->assertRedirect();
+        $photos = $p->fresh()->images;
+        $this->assertSame($second->id, $photos->first()->id);
+        $this->assertTrue($photos->first()->is_cover);
+        $this->assertEquals([0, 1, 2], $photos->pluck('sort_order')->all());
+        $this->assertSame(1, $p->images()->where('is_cover', true)->count());
+    }
+
+    public function test_removing_first_photo_promotes_next_and_foreign_order_is_rejected(): void
+    {
+        $p = Property::factory()->create();
+        $first = $p->images()->create(['path' => 'seed/first.png', 'is_cover' => true]);
+        $second = $p->images()->create(['path' => 'seed/second.png']);
+        $foreign = Property::factory()->create()->images()->create(['path' => 'seed/foreign.png']);
+        $data = $p->toArray();
+        $data['photo_order'] = ['existing:'.$foreign->id, 'existing:'.$second->id];
+        $this->actingAs($p->agent)->put('/agent/properties/'.$p->slug, $data)->assertSessionHasErrors('photo_order');
+        $this->assertSame($first->id, $p->fresh()->images->first()->id);
+        $data['remove_images'] = [$first->id];
+        $data['photo_order'] = ['existing:'.$second->id];
+        $this->put('/agent/properties/'.$p->slug, $data)->assertSessionHasNoErrors()->assertRedirect();
+        $this->assertSame($second->id, $p->fresh()->images->first()->id);
+        $this->assertTrue($second->fresh()->is_cover);
     }
 }

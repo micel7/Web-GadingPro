@@ -2955,3 +2955,727 @@ body {
 .login-link {
     color: #fff;
 }
+
+/* Mobile workspace and profile, GadingPro app layout. */
+.avatar-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.avatar-button img {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.dashboard-profile-photo {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 18px;
+}
+.agent-mobile-dashboard,
+.mobile-managed-cards {
+    display: none;
+}
+.managed-search-layout {
+    display: grid;
+    grid-template-columns: 245px minmax(0, 1fr);
+    gap: 28px;
+    margin-top: 28px;
+}
+.managed-results {
+    min-width: 0;
+}
+.listing-scope-tabs {
+    display: flex;
+    gap: 12px;
+    margin-top: 22px;
+}
+.listing-scope-tabs a {
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: white;
+    border: 1px solid #dbe5ee;
+}
+.listing-scope-tabs a.active {
+    background: #102f54;
+    color: white;
+}
+.recommendation-tag {
+    position: absolute !important;
+    bottom: 14px;
+    right: 14px;
+    top: auto;
+    left: auto;
+    height: auto !important;
+    max-width: 80%;
+    display: block !important;
+    background: #f47a24;
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.4;
+    border-radius: 8px;
+    padding: 8px 12px;
+    z-index: 3;
+}
+.property-image > a.recommendation-tag {
+    width: auto;
+}
+.location-field {
+    position: relative;
+}
+.location-results {
+    position: absolute;
+    z-index: 25;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid #dbe5ee;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px #102f5420;
+    max-height: 280px;
+    overflow: auto;
+    list-style: none;
+    padding: 6px;
+    margin: 0;
+    color: #102f54;
+}
+.location-results button {
+    display: block;
+    text-align: left;
+    width: 100%;
+    padding: 10px;
+    background: white;
+    border: 0;
+}
+.location-results button:hover {
+    background: #eef4fa;
+}
+.location-results strong,
+.location-results small {
+    display: block;
+}
+.location-results > li {
+    padding: 4px;
+}
+.location-results small {
+    color: #71808c;
+}
+.profile-page {
+    max-width: 900px;
+    margin: auto;
+}
+.profile-summary {
+    text-align: center;
+    padding: 25px 0 35px;
+}
+.profile-summary h1 {
+    font-size: 30px;
+    margin: 16px 0 10px;
+}
+.profile-summary > p {
+    margin-top: 12px;
+    color: #71808c;
+}
+.profile-role {
+    padding: 7px 14px;
+    background: #fff0e4;
+    border-radius: 20px;
+    color: #a84300;
+    font-size: 12px;
+}
+.profile-summary small {
+    display: block;
+    margin-top: 10px;
+}
+.profile-photo-wrap {
+    position: relative;
+    width: 120px;
+    margin: auto;
+}
+.profile-photo-wrap > img {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 28px;
+}
+.profile-photo-edit {
+    position: absolute;
+    bottom: -7px;
+    right: -7px;
+    background: #f47a24;
+    color: white;
+    border: 3px solid white;
+    border-radius: 14px;
+    padding: 10px;
+}
+.profile-settings-card {
+    padding: 25px 30px;
+    background: white;
+    border: 1px solid #e4eaf0;
+    border-radius: 24px;
+    box-shadow: 0 3px 8px #102f5406;
+    margin-bottom: 24px;
+}
+.profile-settings-card h2 {
+    font-size: 12px;
+    color: #7a8d9f;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 18px;
+}
+.profile-settings-row {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+    text-align: left;
+    padding: 15px 0;
+    border: 0;
+    background: transparent;
+    color: #102f54;
+}
+.profile-settings-row > svg {
+    padding: 10px;
+    box-sizing: content-box;
+    background: #f0f5fa;
+    border-radius: 14px;
+}
+.profile-settings-row > span:nth-child(2) {
+    flex: 1;
+}
+.profile-logout button {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: #c54136;
+    margin: auto;
+}
+.project-gallery {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    margin: 30px 0;
+}
+.project-gallery img {
+    width: 100%;
+    height: 330px;
+    object-fit: cover;
+    border-radius: 20px;
+}
+.project-card .property-image {
+    position: relative;
+}
+.project-card > .property-content {
+    padding: 22px;
+}
+@media (max-width: 700px) {
+    body {
+        background: #f0f3f8;
+    }
+    .site-header .nav {
+        height: 70px;
+    }
+    .site-header .brand-logo {
+        width: 145px;
+        height: 58px;
+    }
+    .site-header .brand-logo > img {
+        width: 145px;
+        height: 145px;
+        top: -39px;
+    }
+    .site-header .nav-actions {
+        margin-left: auto;
+    }
+    .avatar-button {
+        padding: 5px;
+        background: #f0f5fa;
+    }
+    .avatar-button img {
+        width: 30px;
+        height: 30px;
+    }
+    .desktop-agent-dashboard {
+        display: none;
+    }
+    .agent-mobile-dashboard {
+        display: block;
+    }
+    .dashboard-main {
+        padding: 22px 18px 35px;
+    }
+    .dashboard-shell {
+        display: block;
+    }
+    .dashboard-sidebar {
+        display: none;
+    }
+    .mobile-greeting {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+    .mobile-greeting img {
+        width: 64px;
+        height: 64px;
+        border-radius: 20px;
+        object-fit: cover;
+    }
+    .mobile-greeting p {
+        font-size: 11px;
+        color: #7a8d9f;
+    }
+    .mobile-greeting h1 {
+        font-size: 24px;
+        margin: 4px 0;
+    }
+    .mobile-greeting small {
+        font-size: 9px;
+        color: #71808c;
+    }
+    .mobile-platform-heading {
+        padding: 28px 0 20px;
+    }
+    .mobile-platform-heading h2 {
+        font-size: 25px;
+        font-weight: 600;
+    }
+    .mobile-platform-heading strong {
+        font-size: 24px;
+        color: #bc5b14;
+        font-weight: 500;
+    }
+    .mobile-dashboard-search {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 18px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 8px 20px #102f5408;
+        margin-bottom: 20px;
+    }
+    .mobile-dashboard-search input {
+        border: 0;
+        padding: 6px 0;
+        background: transparent;
+    }
+    .mobile-dashboard-search > svg {
+        color: #8fa2b5;
+    }
+    .mobile-profile-prompt {
+        padding: 24px;
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 2px 5px #102f540c;
+        margin-bottom: 25px;
+    }
+    .mobile-profile-prompt h3 {
+        font-size: 18px;
+    }
+    .mobile-profile-prompt p {
+        font-size: 12px;
+        color: #71808c;
+        margin: 10px 0 16px;
+    }
+    .dashboard-shortcuts {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin: 25px 0;
+    }
+    .dashboard-shortcuts > a {
+        font-size: 10px;
+        gap: 10px;
+    }
+    .dashboard-shortcuts .tile-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 18px;
+    }
+    .dashboard-shortcuts .tile-icon svg {
+        width: 27px;
+        height: 27px;
+    }
+    .mobile-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin: 25px 0;
+    }
+    .mobile-stats-grid > div {
+        display: flex;
+        flex-direction: column;
+        padding: 18px;
+        background: white;
+        border-radius: 18px;
+    }
+    .mobile-stats-grid strong {
+        font-size: 26px;
+        color: #102f54;
+    }
+    .mobile-stats-grid span {
+        font-size: 11px;
+        color: #71808c;
+    }
+    .agent-mobile-dashboard > .section-heading h2 {
+        font-size: 20px;
+    }
+    .agent-mobile-dashboard > .section-heading a {
+        font-size: 11px;
+    }
+    .mobile-dashboard-listings {
+        display: grid;
+        gap: 18px;
+    }
+    .property-card {
+        background: white;
+        border: 1px solid #e4eaf0;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+    .mobile-bottom-nav {
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+        box-shadow: 0 -2px 15px #102f5408;
+    }
+    .mobile-bottom-nav a {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 64px;
+        font-size: 10px;
+        background: transparent !important;
+        border-radius: 0;
+        position: relative;
+        border-bottom: 0 !important;
+        color: #8a9cb0;
+    }
+    .mobile-bottom-nav a[aria-current='page'] {
+        color: #b85a14;
+    }
+    .mobile-bottom-nav a[aria-current='page']:before {
+        content: '';
+        position: absolute;
+        top: -8px;
+        width: 24px;
+        height: 3px;
+        background: #f47a24;
+        border-radius: 6px;
+    }
+    .mobile-bottom-nav svg {
+        width: 23px;
+        height: 23px;
+    }
+    .desktop-listing-table {
+        display: none;
+    }
+    .mobile-managed-cards {
+        display: grid;
+        gap: 20px;
+        margin-top: 20px;
+    }
+    .managed-search-layout {
+        display: block;
+        margin-top: 20px;
+    }
+    .mobile-managed-cards .property-image {
+        aspect-ratio: 1.25;
+    }
+    .mobile-managed-cards .property-image > a:first-child {
+        display: block;
+        height: 100%;
+    }
+    .mobile-managed-cards .property-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .mobile-card-actions {
+        padding: 12px 16px;
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        background: #fff;
+        border-radius: 0 0 14px 14px;
+        font-size: 11px;
+    }
+    .mobile-card-actions > a {
+        color: #b85415;
+    }
+    .recommendation-tag {
+        right: 12px;
+        bottom: 12px;
+        font-size: 10px;
+    }
+    .transaction-catalog .recommendation-tag {
+        bottom: 78px;
+    }
+    .profile-page {
+        padding: 0 0 20px;
+        max-width: none;
+    }
+    .profile-page.container {
+        width: calc(100% - 36px);
+        padding-top: 24px;
+    }
+    .profile-summary {
+        padding: 28px 0 32px;
+    }
+    .profile-settings-card {
+        padding: 22px;
+        border-radius: 24px;
+    }
+    .profile-summary h1 {
+        font-size: 26px;
+    }
+    .profile-settings-row {
+        font-size: 15px;
+    }
+    .project-gallery {
+        grid-template-columns: 1fr;
+    }
+    .project-gallery img {
+        height: auto;
+    }
+    .managed-results > .muted {
+        margin-top: 14px;
+    }
+    .listing-scope-tabs {
+        gap: 8px;
+    }
+    .listing-scope-tabs a {
+        font-size: 12px;
+        padding: 10px 14px;
+    }
+    .mobile-managed-cards .property-card .mobile-listing-meta {
+        display: block;
+        font-size: 10px;
+        color: #71808c;
+        margin: 12px 0;
+    }
+    .dashboard-body .section-heading {
+        gap: 14px;
+    }
+    .dashboard-body .section-heading h1 {
+        font-size: 26px;
+    }
+    .dashboard-body .section-heading > .button {
+        padding: 10px 12px;
+    }
+    .mobile-menu-page {
+        background: #f0f3f8 !important;
+        color: #102f54;
+        min-height: 65vh;
+    }
+    .mobile-menu-page .mobile-tile-grid > a {
+        color: #526780;
+    }
+    .mobile-home-menu .mobile-menu-panel {
+        background: white !important;
+        color: #102f54;
+        box-shadow: 0 3px 10px #102f5408;
+    }
+    .mobile-managed-cards .image-note {
+        left: 10px;
+        bottom: 10px;
+        max-width: 45%;
+    }
+    .agent-mobile-dashboard .property-card .recommendation-tag {
+        max-width: 65%;
+    }
+}
+
+/* Mobile account access is provided by the bottom navigation and Profile page. */
+@media (max-width: 700px) {
+    .site-header .profile-menu {
+        display: none;
+    }
+}
+
+.category-radio-group {
+    border: 0;
+    padding: 0;
+    margin: 0;
+}
+.category-radio-group legend {
+    font-size: 12px;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+.category-radio-buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.category-radio-buttons label {
+    position: relative;
+    cursor: pointer;
+}
+.category-radio-buttons input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+.category-radio-buttons span {
+    display: block;
+    border: 1px solid #cbd8e4;
+    border-radius: 10px;
+    padding: 12px 20px;
+    background: #fff;
+    color: #102f54;
+    font-size: 13px;
+}
+.category-radio-buttons input:checked + span {
+    background: #102f54;
+    color: white;
+    border-color: #102f54;
+}
+.category-radio-buttons input:focus-visible + span {
+    outline: 2px solid #f47a24;
+    outline-offset: 3px;
+}
+.listing-photo-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 22px;
+}
+.listing-photo-tile {
+    position: relative;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    aspect-ratio: 1;
+    min-width: 0;
+}
+.listing-photo-tile.is-cover {
+    border-color: #f47a24;
+}
+.listing-photo-tile > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 11px;
+}
+.photo-cover-label {
+    position: absolute;
+    left: 6px;
+    bottom: 6px;
+    background: #102f54e8;
+    color: white;
+    font-size: 10px;
+    padding: 5px 8px;
+    border-radius: 7px;
+}
+.photo-remove-desktop {
+    position: absolute;
+    right: 6px;
+    top: 6px;
+    border-radius: 50%;
+    background: white;
+    color: #b83131;
+    width: 28px;
+    height: 28px;
+    font-size: 22px;
+    line-height: 1;
+}
+.photo-cover-desktop {
+    position: absolute;
+    bottom: 6px;
+    left: 6px;
+    background: #fff;
+    color: #102f54;
+    padding: 5px 8px;
+    border-radius: 7px;
+    font-size: 10px;
+}
+.photo-mobile-actions {
+    display: none;
+}
+.photo-action-menu {
+    position: absolute;
+    z-index: 30;
+    right: 0;
+    top: 36px;
+    min-width: 160px;
+    background: white;
+    box-shadow: 0 8px 25px #102f5433;
+    border: 1px solid #dbe5ee;
+    border-radius: 12px;
+    padding: 7px;
+}
+.photo-action-menu button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    white-space: nowrap;
+    padding: 9px;
+    font-size: 12px;
+}
+.photo-action-menu button:hover {
+    background: #eef3f8;
+}
+@media (min-width: 1024px) {
+    .home-five-cards {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 16px;
+    }
+    .home-five-cards .property-content {
+        padding: 16px;
+    }
+    .home-five-cards h3 {
+        font-size: 15px;
+    }
+    .home-five-cards .property-price {
+        font-size: 16px;
+    }
+    .home-five-cards .property-specs {
+        flex-wrap: wrap;
+        gap: 7px;
+    }
+    .home-five-cards .card-footer {
+        font-size: 10px;
+    }
+    .home-five-cards .recommendation-tag {
+        font-size: 9px;
+        padding: 6px 8px;
+    }
+    .home-five-cards .property-location {
+        font-size: 10px;
+    }
+}
+@media (max-width: 700px) {
+    .listing-photo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+    .photo-remove-desktop,
+    .photo-cover-desktop {
+        display: none;
+    }
+    .photo-mobile-actions {
+        display: block;
+        position: absolute;
+        right: 6px;
+        top: 6px;
+    }
+    .photo-more {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: white;
+        color: #102f54;
+        font-size: 25px;
+        line-height: 1;
+    }
+    .category-radio-buttons {
+        gap: 8px;
+    }
+    .category-radio-buttons span {
+        padding: 10px 14px;
+        font-size: 12px;
+    }
+}

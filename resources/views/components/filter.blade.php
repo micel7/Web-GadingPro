@@ -1,11 +1,12 @@
+@props(['action' => null, 'managed' => false])
 <form
     method="GET"
-    action="{{ request()->routeIs('properties.sell', 'properties.rent') ? url()->current() : route('properties.index') }}"
+    action="{{ $action ?? (request()->routeIs('properties.sell', 'properties.rent') ? url()->current() : route('properties.index')) }}"
     class="filter-form"
 >
     <div class="section-heading">
         <h3>Filter properti</h3><a
-            href="{{ route('properties.index') }}"
+            href="{{ $action ?? route('properties.index') }}"
             class="orange"
         >Reset</a>
     </div><x-input
@@ -13,6 +14,33 @@
         label="Kata kunci"
         :value="request('keyword')"
         placeholder="Nama / kode listing"
+    />
+    @if ($managed)
+        <input
+            type="hidden"
+            name="scope"
+            value="{{ request('scope', 'all') }}"
+        >
+    @endif
+    <x-select
+        name="recommendation_category"
+        label="Special Recommendation"
+        :options="array_combine(
+            \App\Models\Property::RECOMMENDATIONS,
+            \App\Models\Property::RECOMMENDATIONS,
+        )"
+        :value="request('recommendation_category')"
+        placeholder="Semua rekomendasi"
+    />
+    <x-select
+        name="market_category"
+        label="Kategori properti"
+        :options="array_combine(
+            \App\Models\Property::CATEGORYPROPERTY,
+            \App\Models\Property::CATEGORYPROPERTY,
+        )"
+        :value="request('market_category')"
+        placeholder="Semua kategori"
     />
     @unless (request()->routeIs('properties.sell', 'properties.rent'))
         <x-select
@@ -108,11 +136,29 @@
     /><x-select
         name="status"
         label="Status listing"
-        :options="['active' => 'Aktif', 'sold' => 'Terjual', 'rented' => 'Tersewa']"
-        :value="request('status', 'active')"
-    /><input
-        type="hidden"
-        name="sort"
-        value="{{ request('sort', 'latest') }}"
-    ><x-button class="w-full">Terapkan filter ↗</x-button>
+        :options="$managed
+            ? \App\Models\Property::STATUSES
+            : ['active' => 'Aktif', 'sold' => 'Terjual', 'rented' => 'Tersewa']"
+        :value="request('status', $managed ? '' : 'active')"
+        placeholder="Semua status"
+    />
+    @if ($managed)
+        <x-select
+            name="sort"
+            label="Urutkan listing"
+            :options="[
+                'latest' => 'Terbaru',
+                'price_asc' => 'Harga terendah',
+                'price_desc' => 'Harga tertinggi',
+            ]"
+            :value="request('sort', 'latest')"
+        />
+    @else
+        <input
+            type="hidden"
+            name="sort"
+            value="{{ request('sort', 'latest') }}"
+        >
+    @endif
+    <x-button class="w-full">Terapkan filter ↗</x-button>
 </form>

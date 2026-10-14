@@ -10,7 +10,8 @@
                 <p>⌖ {{ $property->address }}</p>
             </div>
             <div><x-badge tone="orange">{{ $property->transaction_label }}</x-badge>
-                <x-badge>{{ $property->status_label }}</x-badge></div>
+                <x-badge>{{ $property->status_label }}</x-badge>
+            </div>
         </div>
         <div
             class="gallery"
@@ -45,7 +46,8 @@
                 <section class="detail-block">
                     <p class="property-price detail-price">{{ $property->price_label }}</p>
                     <p class="muted">Harga
-                        {{ $property->transaction_type === 'rent' ? 'sewa per tahun' : 'penawaran' }} ·
+                        {{ $property->transaction_type === 'rent' ? 'sewa per tahun' : 'penawaran' }}
+                        ·
                         {{ $property->certificate }} · {{ $property->furnishing }}</p>
                     <h2>Tentang properti ini</h2>
                     <p class="description">{{ $property->description }}</p>
@@ -80,16 +82,7 @@
                     @if ($property->agent->phone)
                         <a
                             href="tel:{{ $property->agent->phone }}">{{ $property->agent->phone }}</a><x-button
-                            :href="$property->agent->whatsapp_url .
-                                '?text=' .
-                                urlencode(
-                                    'Halo, saya tertarik dengan ' .
-                                        $property->title .
-                                        ' (' .
-                                        $property->listing_code .
-                                        '). ' .
-                                        route('properties.show', $property),
-                                )"
+                            :href="$property->whatsapp_listing_url"
                             target="_blank"
                             rel="noopener"
                     >Hubungi Agent via WhatsApp ↗</x-button>@else<p class="demo-note">Kontak

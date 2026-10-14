@@ -49,7 +49,7 @@ class ListingRequirementsTest extends TestCase
         ]);
         $newer = Property::factory()->create([
             'title' => 'New special listing',
-            'recommendation_category' => 'Jual cepat',
+            'recommendation_category' => Property::RECOMMENDATIONS[0],
         ]);
         PropertyView::create([
             'property_id' => $older->id,
@@ -60,7 +60,7 @@ class ListingRequirementsTest extends TestCase
             ->assertOk()
             ->assertSeeInOrder([$older->title, $newer->title])
             ->assertSee('Special Recommendation.')
-            ->assertSee('Jual cepat');
+            ->assertSee(Property::RECOMMENDATIONS[0]);
     }
 
     public function test_sell_and_rent_pages_keep_fixed_transaction_filters(): void
@@ -93,11 +93,11 @@ class ListingRequirementsTest extends TestCase
         $facility = Facility::create(['name' => 'Kolam']);
         $p->facilities()->attach($facility);
         $data = $p->toArray();
-        $data['recommendation_category'] = 'Baru renovasi';
+        $data['recommendation_category'] = Property::RECOMMENDATIONS[2];
         $data['property_type'] = 'Tanah';
         $data['land_dimensions'] = '10 x 20 m';
         $data['facing'] = 'Timur';
-        $data['surroundings'] = 'Kawasan bisnis';
+        $data['surroundings'] = 'Kawasan Bisnis';
         $this->actingAs($p->agent)
             ->put('/agent/properties/'.$p->slug, $data)
             ->assertRedirect();

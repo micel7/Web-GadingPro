@@ -6,25 +6,26 @@ use App\Http\Requests\PropertyRequest;
 use App\Models\Facility;
 use App\Models\Property;
 use App\Models\User;
+use App\Services\PropertySearch;
 use App\Services\PropertyService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 class ManagedPropertyController extends Controller
 {
-    public function index(Request $r)
+    public function index(Request $r, PropertySearch $search)
     {
-        $q = Property::with(['images', 'agent'])->withCount('views');
+        $query = Property::with(['images', 'agent'])->withCount('views');
         if ($r->user()->role === 'agent') {
-            $q->where('agent_id', $r->user()->id);
+            if ($r->input('scope') === 'mine') {
+                $query->where('agent_id', $r->user()->id);
+            } else {
+                $query->where(fn ($q) => $q->where('agent_id', $r->user()->id)->orWhere(fn ($q) => $q->visible()));
+            }
         }
-        if ($r->filled('keyword')) {
-            $q->where('title', 'like', '%'.mb_substr($r->string('keyword'), 0, 150).'%');
-        }
+        $search->apply($r, $query, true);
 
-        return view('dashboard.properties', [
-            'properties' => $q->latest()->paginate(12)->withQueryString(),
-        ]);
+        return view('dashboard.properties', ['properties' => $query->paginate(12)->withQueryString()]);
     }
 
     public function create()

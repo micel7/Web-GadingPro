@@ -12,7 +12,7 @@ class Property extends Model
     const CATEGORYPROPERTY = [
         'Baru',
         'Secondary',
-        'Aset Bank'
+        'Aset Bank',
     ];
 
     const TYPES = [
@@ -111,6 +111,15 @@ class Property extends Model
         return $q
             ->where('approval_status', 'approved')
             ->whereIn('status', ['active', 'sold', 'rented']);
+    }
+
+    public function getWhatsappListingUrlAttribute(): ?string
+    {
+        if (! $this->agent->whatsapp_url) {
+            return null;
+        }
+
+        return $this->agent->whatsapp_url.'?text='.urlencode('Halo, saya tertarik dengan '.$this->title.' ('.$this->listing_code.'). '.route('properties.show', $this));
     }
 
     public function getCoverUrlAttribute(): string

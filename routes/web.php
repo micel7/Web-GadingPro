@@ -6,13 +6,19 @@ use App\Http\Controllers\AgentController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\LocationController;
 use App\Http\Controllers\ManagedPropertyController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\PublicPropertyController;
 use App\Http\Controllers\RevenueController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/locations', LocationController::class)->middleware('throttle:120,1')->name('locations.search');
+Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
+Route::get('/projects/{project:slug}', [ProjectController::class, 'show'])->middleware('auth')->name('projects.show');
 Route::get('/', [PublicPropertyController::class, 'home'])->name('home');
+Route::view('/mobile/install', 'mobile.install')->name('install.help');
 Route::view('/mobile/menu', 'mobile.menu')->name('mobile.menu');
 Route::get('/listing-jual', [PublicPropertyController::class, 'sell'])->name('properties.sell');
 Route::get('/listing-sewa', [PublicPropertyController::class, 'rent'])->name('properties.rent');
@@ -44,6 +50,7 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile/password', [ProfileController::class, 'password'])->middleware('throttle:10,1')->name('profile.password');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::middleware('role:customer,external_agent')->group(function () {
         Route::get('/favorites', [FavoriteController::class, 'index'])->name('favorites.index');
@@ -75,6 +82,8 @@ Route::middleware('auth')->group(function () {
         ->name('admin.')
         ->middleware('role:admin')
         ->group(function () {
+            Route::get('/projects', [ProjectController::class, 'manage'])->name('projects.index');
+            Route::resource('projects', ProjectController::class)->except(['index', 'show']);
             Route::get('/agents', [AdminUserController::class, 'agents'])->name('agents');
             Route::post('/agents', [AdminUserController::class, 'store'])->name('agents.store');
             Route::put('/agents/{agent}', [AdminUserController::class, 'update'])->name(

@@ -34,7 +34,10 @@
                         class="avatar-button"
                         @click="open=!open"
                         :aria-expanded="open"
-                    >{{ mb_substr(auth()->user()->name, 0, 1) }} <span>⌄</span></button>
+                    ><img
+                            src="{{ auth()->user()->photo_url }}"
+                            alt="Foto profil {{ auth()->user()->name }}"
+                        > <span>⌄</span></button>
                     <div
                         class="dropdown"
                         x-show="open"

@@ -74,13 +74,13 @@ class ExternalAgentTest extends TestCase
             ->assertDontSee('value="admin"', false);
         Property::factory()->create([
             'title' => 'Fast sale recommendation',
-            'recommendation_category' => 'Jual cepat',
+            'recommendation_category' => Property::RECOMMENDATIONS[0],
         ]);
         Property::factory()->create(['title' => 'Completed showcase listing', 'status' => 'sold']);
         $this->get('/')
             ->assertOk()
             ->assertSee('Special Recommendation.')
-            ->assertSee('Jual cepat')
+            ->assertSee(Property::RECOMMENDATIONS[0])
             ->assertDontSee('Completed showcase listing')
             ->assertDontSee('LANGKAH YANG BERHASIL');
     }

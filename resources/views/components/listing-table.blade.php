@@ -29,6 +29,11 @@
                             :tone="$property->status === 'active' ? 'orange' : 'default'">{{ $property->status_label }}</x-badge><small>{{ ['pending' => 'Menunggu persetujuan', 'approved' => 'Disetujui', 'rejected' => 'Ditolak'][$property->approval_status] }}</small>
                         @if ($property->approval_note)
                             <small>{{ $property->approval_note }}</small>
+                        @else
+                            <a
+                                class="orange"
+                                href="{{ route('properties.show', $property) }}"
+                            >Lihat detail →</a>
                         @endif
                     </td>
                     <td>{{ $property->created_at->format('d/m/Y') }}</td>
@@ -59,7 +64,9 @@
                                         value="rejected"
                                         class="danger"
                                     >Tolak</button></div>
-                        </form>@else<div class="table-actions"><a
+                            </form>
+                        @elseif(auth()->user()->can('update', $property))
+                            <div class="table-actions"><a
                                     class="orange"
                                     href="{{ url('/' . auth()->user()->role . '/properties/' . $property->slug . '/edit') }}"
                                 >Edit</a>
@@ -69,6 +76,11 @@
                                     onsubmit="return confirm('Hapus listing ini beserta fotonya?')"
                                 >@csrf @method('DELETE')<button class="danger">Hapus</button></form>
                             </div>
+                        @else
+                            <a
+                                class="orange"
+                                href="{{ route('properties.show', $property) }}"
+                            >Lihat detail →</a>
                         @endif
                     </td>
             </tr>@empty<tr>

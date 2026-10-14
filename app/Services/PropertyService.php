@@ -37,6 +37,7 @@ class PropertyService
                 $data = $request
                     ->safe()
                     ->except([
+                        'photo_order',
                         'images',
                         'facilities',
                         'cover_index',
@@ -99,16 +100,35 @@ class PropertyService
                 if (count($files)) {
                     $property->images()->update(['is_cover' => false]);
                 }
+                $newImageIds = [];
                 foreach ($files as $i => $file) {
                     $imagePath = $file->store('properties', 'public');
                     $stored[] = $imagePath;
-                    $property
+                    $createdImage = $property
                         ->images()
                         ->create([
                             'path' => $imagePath,
                             'is_cover' => $i === $coverIndex,
                             'sort_order' => $i,
                         ]);
+                    $newImageIds[$i] = $createdImage->id;
+                }
+                if ($request->has('photo_order')) {
+                    $order = [];
+                    foreach ($request->input('photo_order', []) as $token) {
+                        [$kind,$value] = explode(':', $token);
+                        $id = $kind === 'new' ? ($newImageIds[(int) $value] ?? null) : (int) $value;
+                        if (! $id || ! $property->images()->whereKey($id)->exists() || in_array($id, $order, true)) {
+                            throw ValidationException::withMessages(['photo_order' => 'Urutan foto tidak valid.']);
+                        }
+                        $order[] = $id;
+                    }
+                    if (count($order) !== $property->images()->count()) {
+                        throw ValidationException::withMessages(['photo_order' => 'Urutan foto harus mencakup seluruh foto listing.']);
+                    }
+                    foreach ($order as $position => $id) {
+                        $property->images()->whereKey($id)->update(['sort_order' => $position, 'is_cover' => $position === 0]);
+                    }
                 }
                 if (! $property->images()->where('is_cover', true)->exists()) {
                     $property

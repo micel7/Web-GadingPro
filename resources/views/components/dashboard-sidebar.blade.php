@@ -22,7 +22,8 @@
                 @endforeach @if (auth()->user()->role === 'admin')
                     <a href="{{ route('admin.agents') }}">Agent ↗</a><a
                         href="{{ route('admin.customers') }}"
-                    >Pengguna ↗</a><a href="{{ route('admin.revenues.index') }}">Omzet agent ↗</a>
+                    >Pengguna ↗</a><a href="{{ route('admin.projects.index') }}">Proyek Primary
+                        ↗</a><a href="{{ route('admin.revenues.index') }}">Omzet agent ↗</a>
                 @endif
                 <a href="{{ route('profile.edit') }}">Profil saya ↗</a><a
                     href="{{ route('home') }}">Lihat website ↗</a>

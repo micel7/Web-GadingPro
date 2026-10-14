@@ -24,16 +24,22 @@
         <section class="panel">
             <p class="eyebrow">01 · INFORMASI DASAR</p>
             <h2>Kenalkan properti Anda.</h2>
-            <x-select
-                name="market_category"
-                label="Kategori properti"
-                :options="array_combine(
-                    \App\Models\Property::CATEGORYPROPERTY,
-                    \App\Models\Property::CATEGORYPROPERTY,
-                )"
-                :value="$property->market_category"
-                placeholder="Pilih Baru / Secondary / Aset Bank"
-            />
+            <fieldset class="category-radio-group">
+                <legend>Kategori properti</legend>
+                <div class="category-radio-buttons">
+                    @foreach (\App\Models\Property::CATEGORYPROPERTY as $category)
+                        <label><input
+                                type="radio"
+                                name="market_category"
+                                value="{{ $category }}"
+                                @checked(old('market_category', $property->market_category) === $category)
+                            ><span>{{ $category }}</span></label>
+                    @endforeach
+                </div>
+                @error('market_category')
+                    <small class="orange">{{ $message }}</small>
+                @enderror
+            </fieldset>
             @if (auth()->user()->role === 'admin')
                 <x-select
                     name="agent_id"
@@ -78,87 +84,10 @@
             />
         </section>
 
-        <section
-            class="panel"
-            x-data="imageUpload({{ $property->images->count() }})"
-        >
+        <section class="panel">
             <p class="eyebrow">02 · GALERI</p>
             <h2>Tampilkan sisi terbaik.</h2>
-            <p class="muted">Maksimal 12 foto total per listing, JPG / PNG / WebP, 5 MB per foto.
-                Upload baru mengganti pilihan cover dengan foto baru yang Anda pilih.</p>
-            @if ($property->exists)
-                <div class="upload-previews">
-                    @foreach ($property->images as $image)
-                        <div>
-                            <img
-                                src="{{ $image->url }}"
-                                alt="Foto listing"
-                            >
-                            <label class="checkbox-label">
-                                <input
-                                    type="radio"
-                                    name="cover_image_id"
-                                    value="{{ $image->id }}"
-                                    @checked($image->is_cover)
-                                > Cover</label>
-                            <label class="checkbox-label">
-                                <input
-                                    type="checkbox"
-                                    name="remove_images[]"
-                                    value="{{ $image->id }}"
-                                    x-model="removedIds"
-                                    @change="checkCapacity()"
-                                > Hapus foto</label>
-                        </div>
-                    @endforeach
-                </div>
-            @endif
-            <p
-                class="muted"
-                x-text="(existingCount - removedIds.length + previews.length) + ' / 12 foto'"
-            >
-            </p>
-            <p
-                class="orange"
-                role="alert"
-                x-show="uploadError"
-                x-cloak
-                x-text="uploadError"
-            >
-            </p>
-            @error('images')
-                <p class="orange">{{ $message }}</p>
-            @enderror
-            <label class="upload-zone">
-                <span>+ Pilih foto properti</span>
-                <input
-                    type="file"
-                    name="images[]"
-                    multiple
-                    accept="image/jpeg,image/png,image/webp"
-                    @change="previewFiles($event)"
-                >
-            </label>
-            <div class="upload-previews">
-                <template
-                    x-for="(src,index) in previews"
-                    :key="src"
-                >
-                    <div>
-                        <img
-                            :src="src"
-                            alt="Preview upload"
-                        >
-                        <label class="checkbox-label">
-                            <input
-                                type="radio"
-                                name="cover_index"
-                                :value="index"
-                                :checked="index === 0"
-                            > Jadikan cover</label>
-                    </div>
-                </template>
-            </div>
+            <x-listing-gallery :images="$property->images" />
         </section>
 
         <section class="panel">
@@ -212,16 +141,12 @@
                 :value="$property->address"
                 required
             />
-            <div class="two-columns">
-                @foreach (['area' => 'Kawasan / kecamatan', 'city' => 'Kota', 'province' => 'Provinsi', 'postal_code' => 'Kode pos'] as $field => $label)
-                    <x-input
-                        :name="$field"
-                        :label="$label"
-                        :value="$property->$field"
-                        :required="$field !== 'postal_code'"
-                    />
-                @endforeach
-            </div>
+            <x-location-picker
+                :province="$property->province"
+                :city="$property->city"
+                :area="$property->area"
+            />
+
         </section>
 
         {{-- Section: listing data --}}

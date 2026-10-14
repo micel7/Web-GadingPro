@@ -1,5 +1,5 @@
 <x-layout>
-    <div class="container mobile-home-menu"><x-mobile-menu /></div>
+
     <section class="hero">
         <div class="container hero-grid">
             <div
@@ -74,7 +74,7 @@
                     <span>↗</span></a>
             @endforeach
         </div>
-        <div class="property-grid">
+        <div class="property-grid home-five-cards">
             @forelse($featured as $property)
             <x-property-card :property="$property" />@empty<x-empty-state />
             @endforelse
@@ -119,7 +119,7 @@
                 <h2>Special Recommendation.<br><span>Peluang istimewa untuk Anda.</span></h2>
             </div>
         </div>
-        <div class="property-grid">
+        <div class="property-grid home-five-cards">
             @forelse($special as $property)
             <x-property-card :property="$property" />@empty<x-empty-state
                     title="Rekomendasi spesial segera hadir."

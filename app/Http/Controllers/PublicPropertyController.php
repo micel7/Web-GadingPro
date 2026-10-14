@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Property;
 use App\Models\PropertyView;
 use App\Models\User;
+use App\Services\PropertySearch;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class PublicPropertyController extends Controller
 {
@@ -19,14 +19,14 @@ class PublicPropertyController extends Controller
                 ->withCount('views')
                 ->orderByDesc('views_count')
                 ->latest()
-                ->take(6)
+                ->take(5)
                 ->get(),
             'special' => Property::with(['images', 'agent'])
                 ->where('approval_status', 'approved')
                 ->where('status', 'active')
                 ->whereNotNull('recommendation_category')
                 ->latest()
-                ->take(6)
+                ->take(5)
                 ->get(),
             'completed' => Property::with(['images', 'agent'])
                 ->where('approval_status', 'approved')
@@ -64,80 +64,9 @@ class PublicPropertyController extends Controller
 
     public function index(Request $r)
     {
-        $rules = [
-            'keyword' => 'nullable|string|max:150',
-            'location' => 'nullable|string|max:100',
-            'transaction_type' => ['nullable', Rule::in(['sell', 'rent'])],
-            'property_type' => ['nullable', Rule::in(Property::TYPES)],
-            'certificate' => ['nullable', Rule::in(Property::CERTIFICATES)],
-            'furnishing' => ['nullable', Rule::in(Property::FURNISHINGS)],
-            'sort' => ['nullable', Rule::in(['latest', 'price_asc', 'price_desc'])],
-            'status' => ['nullable', Rule::in(['active', 'sold', 'rented'])],
-        ];
-        foreach (
-            [
-                'min_price',
-                'max_price',
-                'bedrooms',
-                'bathrooms',
-                'min_land_area',
-                'max_land_area',
-                'min_building_area',
-                'max_building_area',
-            ] as $field
-        ) {
-            $rules[$field] = 'nullable|numeric|min:0';
-        }
-        $r->validate($rules);
-        $q = Property::with(['images', 'agent'])->visible();
-        foreach (
-            ['transaction_type', 'property_type', 'certificate', 'furnishing', 'status'] as $field
-        ) {
-            if ($r->filled($field)) {
-                $q->where($field, $r->input($field));
-            }
-        }
-        if (! $r->filled('status')) {
-            $q->where('approval_status', 'approved')->where('status', 'active');
-        }
-        if ($r->filled('keyword')) {
-            $word = '%'.$r->input('keyword').'%';
-            $q->where(
-                fn ($q) => $q
-                    ->where('title', 'like', $word)
-                    ->orWhere('listing_code', 'like', $word)
-                    ->orWhere('description', 'like', $word),
-            );
-        }
-        if ($r->filled('location')) {
-            $loc = '%'.$r->input('location').'%';
-            $q->where(
-                fn ($q) => $q
-                    ->where('area', 'like', $loc)
-                    ->orWhere('city', 'like', $loc)
-                    ->orWhere('address', 'like', $loc),
-            );
-        }
-        foreach (['price', 'land_area', 'building_area'] as $field) {
-            if ($r->filled('min_'.$field)) {
-                $q->where($field, '>=', $r->input('min_'.$field));
-            }
-            if ($r->filled('max_'.$field)) {
-                $q->where($field, '<=', $r->input('max_'.$field));
-            }
-        }
-        foreach (['bedrooms', 'bathrooms'] as $field) {
-            if ($r->filled($field)) {
-                $q->where($field, '>=', $r->input($field));
-            }
-        }
-        match ($r->input('sort')) {
-            'price_asc' => $q->orderBy('price'),
-            'price_desc' => $q->orderByDesc('price'),
-            default => $q->latest(),
-        };
+        $query = app(PropertySearch::class)->apply($r, Property::with(['images', 'agent'])->visible());
 
-        return view('properties.index', ['properties' => $q->paginate(9)->withQueryString()]);
+        return view('properties.index', ['properties' => $query->paginate(9)->withQueryString()]);
     }
 
     public function show(Request $request, Property $property)
