@@ -47,25 +47,9 @@
         <div class="managed-results">
             <p class="muted">{{ $properties->total() }} listing ditemukan</p>
             <section
-                class="panel {{ auth()->user()->role === 'agent' ? 'desktop-listing-table' : '' }}"
+                class="panel"
             ><x-listing-table :properties="$properties" />
             </section>
-            @if (auth()->user()->role === 'agent')
-                <div class="mobile-managed-cards">
-                    @forelse($properties as $property)
-                        <div><x-property-card :property="$property" />
-                            @can('update', $property)
-                                <div class="mobile-card-actions">
-                                    <span>{{ $property->approval_status === 'pending' ? 'Menunggu persetujuan' : ($property->approval_status === 'rejected' ? 'Ditolak' : 'Disetujui') }}</span><a
-                                        href="{{ route('agent.properties.edit', $property) }}"
-                                    >Edit listing →</a>
-                                </div>
-                            @endcan
-                        </div>
-                    @empty<x-empty-state />
-                    @endforelse
-                </div>
-            @endif
             <x-pagination :items="$properties" />
         </div>
     </section>

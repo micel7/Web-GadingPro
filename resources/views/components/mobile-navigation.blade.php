@@ -18,7 +18,7 @@
         @if (request()->is('properties*', 'listing-jual', 'listing-sewa', 'mobile/menu', '*/properties*')) aria-current="page" @endif
     ><x-icon name="listing" /><span>Listing</span></a>
     <a
-        href="{{ route('projects.index') }}"
+        href="{{ auth()->check() && auth()->user()->role === 'admin' ? route('admin.projects.index') : route('projects.index') }}"
         aria-label="Proyek"
         @if (request()->is('projects*', 'admin/projects*')) aria-current="page" @endif
     ><x-icon name="project" /><span>Proyek</span></a>

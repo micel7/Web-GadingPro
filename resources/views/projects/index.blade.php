@@ -7,6 +7,12 @@
         </div>
     </section>
     <section class="container section">
+        @if (auth()->check() && auth()->user()->role === 'admin')
+            <div class="section-heading">
+                <x-button :href="route('admin.projects.create')">+ Tambah proyek primary</x-button>
+                <a href="{{ route('admin.projects.index') }}">Kelola proyek →</a>
+            </div>
+        @endif
         <form
             class="catalog-search"
             method="GET"

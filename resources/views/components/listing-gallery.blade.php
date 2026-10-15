@@ -1,11 +1,11 @@
 @props(['images'])
 @php($initialPhotos = $images->map(fn($image) => ['id' => $image->id, 'url' => $image->url])->values())
 <div x-data="listingGallery(@js($initialPhotos))">
-    <p class="muted">Maksimal 12 foto total, 5 MB per foto. Foto paling depan otomatis menjadi
+    <p class="muted">Maksimal 6 foto total, 5 MB per foto. Foto paling depan otomatis menjadi
         cover. Perubahan foto disimpan saat Anda menekan Simpan listing.</p>
     <p
         class="muted"
-        x-text="photos.length+' / 12 foto'"
+        x-text="photos.length+' / 6 foto'"
     ></p>
     <p
         class="orange"

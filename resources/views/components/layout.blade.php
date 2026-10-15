@@ -19,15 +19,15 @@
     <title>{{ $title }} · GadingPro Surabaya</title>
     <link
         rel="manifest"
-        href="{{ asset('manifest.webmanifest') }}"
+        href="{{ asset('manifest.webmanifest') . '?v=1792037753115' }}"
     >
     <link
         rel="apple-touch-icon"
-        href="{{ asset('images/icon.jpeg') }}"
+        href="{{ asset('images/icon.png') . '?v=1792037753115' }}"
     >
     <link
         rel="icon"
-        href="{{ asset('images/icon.jpeg') }}"
+        href="{{ asset('images/icon.png') . '?v=1792037753115' }}"
     >@vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
@@ -47,6 +47,19 @@
     </div>@else<main id="main"><x-flash />{{ $slot }}</main><x-footer />
     @endif
     <x-mobile-navigation />
+    @php
+        $watermarkFile = public_path(config('property_images.watermark_path'));
+        $watermarkVersion = is_file($watermarkFile) ? filemtime($watermarkFile) : 0;
+        $previewWatermark = [
+        'url' => asset(config('property_images.watermark_path')) . '?v=' . $watermarkVersion,
+        'widthRatio' => config('property_images.watermark_width_ratio'),
+        'opacity' => config('property_images.watermark_opacity'),
+        'maxDimension' => config('property_images.max_dimension'),
+        ];
+    @endphp
+    <script id="photo-watermark-config" type="application/json">@json($previewWatermark)</script>
 </body>
 
 </html>
+
+

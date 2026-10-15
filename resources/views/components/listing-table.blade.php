@@ -1,4 +1,6 @@
-@props(['properties'])<div class="table-scroll">
+@props(['properties'])
+
+<div class="table-scroll responsive-listing-table">
     <table>
         <thead>
             <tr>
@@ -13,7 +15,7 @@
         <tbody>
             @forelse($properties as $property)
                 <tr>
-                    <td>
+                    <td class="listing-summary">
                         <div class="table-property"><img
                                 src="{{ $property->cover_url }}"
                                 alt=""
@@ -22,10 +24,10 @@
                                     · {{ $property->area }}</small></div>
                         </div>
                     </td>
-                    <td>{{ $property->listing_code }}<small>{{ $property->property_type }} ·
+                    <td data-label="Kode / tipe">{{ $property->listing_code }}<small>{{ $property->property_type }} ·
                             {{ $property->transaction_label }}</small></td>
-                    <td>{{ $property->price_label }}</td>
-                    <td><x-badge
+                    <td data-label="Harga" class="listing-price">{{ $property->price_label }}</td>
+                    <td data-label="Status" class="listing-status"><x-badge
                             :tone="$property->status === 'active' ? 'orange' : 'default'">{{ $property->status_label }}</x-badge><small>{{ ['pending' => 'Menunggu persetujuan', 'approved' => 'Disetujui', 'rejected' => 'Ditolak'][$property->approval_status] }}</small>
                         @if ($property->approval_note)
                             <small>{{ $property->approval_note }}</small>
@@ -36,8 +38,8 @@
                             >Lihat detail →</a>
                         @endif
                     </td>
-                    <td>{{ $property->created_at->format('d/m/Y') }}</td>
-                    <td>
+                    <td data-label="Tanggal">{{ $property->created_at->format('d/m/Y') }}</td>
+                    <td class="listing-review" data-label="{{ auth()->user()->role === 'admin' ? 'View / Persetujuan' : 'Aksi' }}">
                         @if (auth()->user()->role === 'admin')
                             <a
                                 class="orange"

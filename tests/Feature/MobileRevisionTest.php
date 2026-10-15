@@ -17,7 +17,7 @@ class MobileRevisionTest extends TestCase
 
     private function photo()
     {
-        return UploadedFile::fake()->createWithContent('portrait.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII='));
+        return UploadedFile::fake()->image('portrait.png', 40, 30);
     }
 
     public function test_agent_can_browse_and_filter_other_public_listings_but_not_edit_them(): void

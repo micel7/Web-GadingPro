@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\WebpImageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -44,7 +45,7 @@ class ProfileController extends Controller
         ]);
         $previous = $r->user()->photo;
         if ($r->hasFile('photo')) {
-            $data['photo'] = $r->file('photo')->store('agents', 'public');
+            $data['photo'] = app(WebpImageService::class)->store($r->file('photo'), 'agents', 'photo', 512, 80 * 1024);
         }
         $r->user()->update($data);
         if ($r->hasFile('photo') && $previous) {

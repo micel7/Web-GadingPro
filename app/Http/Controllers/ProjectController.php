@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\PrimaryProject;
 use App\Models\Property;
+use App\Services\WebpImageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -68,7 +69,7 @@ class ProjectController extends Controller
             'starting_price' => 'required|numeric|min:1|max:99999999999999',
             'contact_phone' => ['nullable', 'regex:/^\+?[0-9]{9,15}$/'],
             'status' => 'required|in:draft,published',
-            'images' => 'array|max:12',
+            'images' => 'array|max:6',
             'images.*' => 'image|mimes:jpg,jpeg,png,webp|max:5120',
         ]);
         unset($data['images']);
@@ -76,7 +77,7 @@ class ProjectController extends Controller
         $previous = $project->images ?? [];
         try {
             foreach ($r->file('images', []) as $file) {
-                $newPaths[] = $file->store('projects', 'public');
+                $newPaths[] = app(WebpImageService::class)->store($file, 'projects');
             }
             if ($newPaths) {
                 $data['images'] = $newPaths;

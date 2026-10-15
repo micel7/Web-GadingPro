@@ -29,9 +29,9 @@ class PropertyService
                         ->images()
                         ->whereNotIn('id', $request->input('remove_images', []))
                         ->count();
-                if ($retained + count($request->file('images', [])) > 12) {
+                if ($retained + count($request->file('images', [])) > config('property_images.max_photos')) {
                     throw ValidationException::withMessages([
-                        'images' => 'Maksimal 12 foto total per listing. Hapus foto lama sebelum menambah foto baru.',
+                        'images' => 'Maksimal 6 foto total per listing. Hapus foto lama sebelum menambah foto baru.',
                     ]);
                 }
                 $data = $request
@@ -102,7 +102,7 @@ class PropertyService
                 }
                 $newImageIds = [];
                 foreach ($files as $i => $file) {
-                    $imagePath = $file->store('properties', 'public');
+                    $imagePath = app(WebpImageService::class)->store($file, 'properties');
                     $stored[] = $imagePath;
                     $createdImage = $property
                         ->images()

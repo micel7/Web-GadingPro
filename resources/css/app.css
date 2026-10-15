@@ -3679,3 +3679,184 @@ body {
         font-size: 12px;
     }
 }
+
+/* Stack admin listing and customer activity rows into readable mobile cards. */
+@media (max-width: 767px) {
+    .responsive-listing-table,
+    .responsive-activity-table {
+        overflow: visible;
+        min-width: 0;
+    }
+
+    .responsive-listing-table table,
+    .responsive-activity-table table {
+        display: block;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .responsive-listing-table thead,
+    .responsive-activity-table thead {
+        display: none;
+    }
+
+    .responsive-listing-table tbody,
+    .responsive-activity-table tbody {
+        display: grid;
+        gap: 16px;
+    }
+
+    .responsive-listing-table tr,
+    .responsive-activity-table tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 14px 12px;
+        padding: 16px;
+        border: 1px solid #e1e7ef;
+        border-radius: 14px;
+        background: #fff;
+    }
+
+    .responsive-listing-table td,
+    .responsive-activity-table td {
+        display: block;
+        width: auto;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .responsive-listing-table td[data-label]::before,
+    .responsive-activity-table td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 4px;
+        color: #71808c;
+        font-size: 11px;
+        font-weight: 500;
+    }
+
+    .responsive-listing-table .listing-summary,
+    .responsive-listing-table .listing-status,
+    .responsive-listing-table .listing-review,
+    .responsive-listing-table td[colspan],
+    .responsive-activity-table td {
+        grid-column: 1 / -1;
+    }
+
+    .responsive-listing-table .table-property {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .responsive-listing-table .table-property img {
+        flex: 0 0 72px;
+        width: 72px;
+        height: 72px;
+        border-radius: 10px;
+        object-fit: cover;
+    }
+
+    .responsive-listing-table .table-property > div {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .responsive-listing-table .table-property strong {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .responsive-listing-table .listing-price {
+        font-weight: 600;
+        color: #112f50;
+    }
+
+    .responsive-listing-table .listing-review {
+        padding-top: 12px;
+        border-top: 1px solid #e1e7ef;
+    }
+
+    .responsive-listing-table .listing-review .form-stack {
+        margin-top: 12px;
+    }
+
+    .responsive-listing-table .listing-review input {
+        width: 100%;
+        min-width: 0;
+        font-size: 16px;
+    }
+
+    .responsive-listing-table .table-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .responsive-listing-table .table-actions button,
+    .responsive-listing-table .table-actions a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+}
+
+.workspace-shortcuts {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    .workspace-shortcuts {
+        display: block;
+        margin-block: 24px;
+        padding: 20px 16px;
+        border: 1px solid #e1e7ef;
+        border-radius: 20px;
+        background: #fff;
+    }
+
+    .workspace-shortcuts h2 {
+        margin: 0 0 20px;
+        font-size: 17px;
+        color: #112f50;
+    }
+
+    .workspace-shortcuts .mobile-tile-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px 12px;
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        border: 0;
+    }
+
+    .workspace-shortcuts .mobile-tile-grid a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        color: #112f50;
+        text-align: center;
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    .workspace-shortcuts .tile-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 17px;
+    }
+
+    .workspace-shortcuts .tile-icon svg {
+        width: 27px;
+        height: 27px;
+    }
+}

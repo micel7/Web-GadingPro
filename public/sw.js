@@ -1,4 +1,4 @@
-const CACHE = 'gadingpro-static-v1';
+const CACHE = 'gadingpro-static-1792037753115';
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches
@@ -6,8 +6,8 @@ self.addEventListener('install', (event) => {
             .then((cache) =>
                 cache.addAll([
                     '/offline.html',
-                    '/images/pwa-icon-192.png',
-                    '/images/pwa-icon-512.png',
+                    '/images/pwa-icon-192.png?v=1792037753115',
+                    '/images/pwa-icon-512.png?v=1792037753115',
                 ]),
             ),
     );

@@ -1,3 +1,7 @@
+@php
+    $workspaceUser = auth()->check() && in_array(auth()->user()->role, ['admin', 'agent'], true);
+@endphp
+
 <header
     class="site-header"
     x-data="{ scrolled: false }"
@@ -18,6 +22,7 @@
                 width="512"
                 height="512"
             ></a>
+        @unless ($workspaceUser)
         <div class="nav-links"><a
                 href="{{ route('home') }}"
                 class="{{ request()->is('/') ? 'current' : '' }}"
@@ -27,6 +32,7 @@
             >Properti</a><a href="{{ route('agents.index') }}">Agent</a><a
                 href="{{ route('about') }}"
             >Tentang Kami</a><a href="{{ route('contact') }}">Kontak</a></div>
+        @endunless
         <div class="nav-actions">@auth<div
                     class="profile-menu"
                     x-data="{ open: false }"
@@ -61,6 +67,7 @@
                     class="login-link"
                     href="{{ route('login') }}"
             >Masuk <span>↗</span></a>@endauth
+            @unless ($workspaceUser)
             <button
                 class="mobile-toggle"
                 @click="menu=!menu"
@@ -68,8 +75,10 @@
                 aria-label="Buka navigasi"
             >
                 ☰</button>
+            @endunless
         </div>
     </nav>
+    @unless ($workspaceUser)
     <div
         class="mobile-nav"
         x-show="menu"
@@ -80,4 +89,5 @@
             <a href="{{ route($route) }}">{{ $label }}</a>
         @endforeach
     </div>
+    @endunless
 </header>

@@ -31,19 +31,7 @@
             href="{{ route('profile.edit') }}"
         >Lengkapi profil</a>
     </section>
-    <div class="mobile-tile-grid dashboard-shortcuts">
-        <a href="{{ route('projects.index') }}"><span class="tile-icon green"><x-icon
-                    name="project" /></span>Proyek Primary</a>
-        <a href="{{ route('agent.properties.index', ['transaction_type' => 'sell']) }}"><span
-                class="tile-icon blue"
-            ><x-icon name="listing" /></span>Listing Jual</a>
-        <a href="{{ route('agent.properties.index', ['transaction_type' => 'rent']) }}"><span
-                class="tile-icon purple"
-            ><x-icon name="rent" /></span>Listing Sewa</a>
-        <a href="{{ route('agent.properties.index', ['scope' => 'mine']) }}"><span
-                class="tile-icon orange"
-            ><x-icon name="add" /></span>My Listing</a>
-    </div>
+    <x-workspace-shortcuts />
     <div class="mobile-stats-grid">
         @foreach ($stats as $label => $value)
             <div><strong>{{ $value }}</strong><span>{{ $label }}</span></div>
@@ -55,10 +43,6 @@
         >Lihat semua →</a>
     </div>
     <div class="mobile-dashboard-listings">
-        @forelse($properties->take(3) as $property)
-        <x-property-card :property="$property" />@empty<x-empty-state
-                title="Mulai listing pertama Anda"
-            ><x-button :href="route('agent.properties.create')">Tambah listing</x-button></x-empty-state>
-        @endforelse
+        <x-listing-table :properties="$properties->take(3)" />
     </div>
 </section>

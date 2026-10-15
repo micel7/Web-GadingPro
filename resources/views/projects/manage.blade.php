@@ -6,7 +6,7 @@
         <h1>Proyek Primary.</h1><x-button :href="route('admin.projects.create')">+ Tambah proyek</x-button>
     </div>
     <section class="panel">
-        <div class="table-scroll">
+        <div class="table-scroll responsive-activity-table">
             <table>
                 <thead>
                     <tr>
@@ -20,12 +20,12 @@
                 <tbody>
                     @forelse($projects as $project)
                         <tr>
-                            <td>{{ $project->title }}<small>{{ $project->developer }}</small></td>
-                            <td>{{ $project->city }}</td>
-                            <td>{{ $project->price_label }}</td>
-                            <td>{{ $project->status === 'published' ? 'Dipublikasikan' : 'Draft' }}
+                            <td data-label="Proyek">{{ $project->title }}<small>{{ $project->developer }}</small></td>
+                            <td data-label="Kota">{{ $project->city }}</td>
+                            <td data-label="Harga mulai">{{ $project->price_label }}</td>
+                            <td data-label="Status">{{ $project->status === 'published' ? 'Dipublikasikan' : 'Draft' }}
                             </td>
-                            <td><a href="{{ route('admin.projects.edit', $project) }}">Edit</a>
+                            <td data-label="Aksi"><a href="{{ route('admin.projects.edit', $project) }}">Edit</a>
                                 <form
                                     method="POST"
                                     action="{{ route('admin.projects.destroy', $project) }}"

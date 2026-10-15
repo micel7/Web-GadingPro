@@ -25,12 +25,7 @@ class PlatformTest extends TestCase
 
     private function image(string $name): UploadedFile
     {
-        return UploadedFile::fake()->createWithContent(
-            $name,
-            base64_decode(
-                'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=',
-            ),
-        );
+        return UploadedFile::fake()->image($name, 40, 30);
     }
 
     private function payload(): array

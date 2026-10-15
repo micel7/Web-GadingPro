@@ -14,12 +14,7 @@ class ListingRevisionTest extends TestCase
 
     private function photo(): UploadedFile
     {
-        return UploadedFile::fake()->createWithContent(
-            'photo.png',
-            base64_decode(
-                'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=',
-            ),
-        );
+        return UploadedFile::fake()->image('photo.png', 40, 30);
     }
 
     public function test_formatted_price_is_saved_as_numeric(): void
@@ -37,11 +32,11 @@ class ListingRevisionTest extends TestCase
             ->assertSee('listingForm(', false);
     }
 
-    public function test_total_photos_cannot_exceed_twelve_and_replacement_is_allowed(): void
+    public function test_total_photos_cannot_exceed_six_and_replacement_is_allowed(): void
     {
         Storage::fake('public');
         $p = Property::factory()->create();
-        for ($i = 0; $i < 12; $i++) {
+        for ($i = 0; $i < 6; $i++) {
             $p->images()->create(['path' => 'seed/photo-'.$i.'.png']);
         }
         $data = $p->toArray();
@@ -49,21 +44,21 @@ class ListingRevisionTest extends TestCase
         $this->actingAs($p->agent)
             ->put('/agent/properties/'.$p->slug, $data)
             ->assertSessionHasErrors('images');
-        $this->assertCount(12, $p->fresh()->images);
+        $this->assertCount(6, $p->fresh()->images);
         $this->assertSame('approved', $p->fresh()->approval_status);
         $data['remove_images'] = [$p->images()->first()->id];
         $this->put('/agent/properties/'.$p->slug, $data)
             ->assertSessionHasNoErrors()
             ->assertRedirect();
-        $this->assertCount(12, $p->fresh()->images);
+        $this->assertCount(6, $p->fresh()->images);
     }
 
-    public function test_thirteen_new_photos_are_rejected(): void
+    public function test_seven_new_photos_are_rejected(): void
     {
         Storage::fake('public');
         $p = Property::factory()->create();
         $data = $p->toArray();
-        $data['images'] = array_map(fn () => $this->photo(), range(1, 13));
+        $data['images'] = array_map(fn () => $this->photo(), range(1, 7));
         $this->actingAs($p->agent)
             ->put('/agent/properties/'.$p->slug, $data)
             ->assertSessionHasErrors('images');

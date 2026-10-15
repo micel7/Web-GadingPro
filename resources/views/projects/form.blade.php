@@ -65,7 +65,7 @@
             x-data="imageUpload"
         >
             <h2>Foto proyek</h2>
-            <p class="muted">Maksimal 12 foto, 5 MB per foto. Pilihan foto baru menggantikan
+            <p class="muted">Maksimal 6 foto, 5 MB per foto. Foto baru otomatis dikompres ke WebP (maks. 250 KiB, sisi panjang 1.600 px). Pilihan foto baru menggantikan
                 seluruh galeri sebelumnya.</p>
             <div class="upload-previews">
                 @foreach ($project->images ?? [] as $path)

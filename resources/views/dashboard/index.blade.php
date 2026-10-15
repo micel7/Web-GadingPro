@@ -23,6 +23,9 @@
                 <x-button :href="route('agent.properties.create')">+ Tambah listing</x-button>
             @endif
         </div>
+        @if (auth()->user()->role === 'admin')
+            <x-workspace-shortcuts />
+        @endif
         <div class="dashboard-stats">
             @foreach ($stats as $label => $value)
                 <x-statistics-card
@@ -46,7 +49,7 @@
                 <p class="muted">{{ $viewTotal }} view detail listing · Setiap pembukaan detail
                     oleh
                     customer dihitung satu view.</p>
-                <div class="table-scroll">
+                <div class="table-scroll responsive-activity-table">
                     <table>
                         <thead>
                             <tr>
@@ -59,14 +62,14 @@
                         <tbody>
                             @forelse($customerViews as $view)
                                 <tr>
-                                    <td>{{ $view->customer->name }}<small>{{ $view->customer->role_label }}</small>
+                                    <td data-label="Pengguna / Role">{{ $view->customer->name }}<small>{{ $view->customer->role_label }}</small>
                                     </td>
-                                    <td>{{ $view->customer->email }}<small>{{ $view->customer->phone ?: '—' }}</small>
+                                    <td data-label="Email / telepon">{{ $view->customer->email }}<small>{{ $view->customer->phone ?: '—' }}</small>
                                     </td>
-                                    <td><a
+                                    <td data-label="Listing"><a
                                             href="{{ route('properties.show', $view->property) }}">{{ $view->property->title }}</a><small>{{ $view->property->listing_code }}</small>
                                     </td>
-                                    <td>{{ $view->viewed_at->timezone('Asia/Jakarta')->format('d/m/Y H:i') }}
+                                    <td data-label="Waktu dilihat">{{ $view->viewed_at->timezone('Asia/Jakarta')->format('d/m/Y H:i') }}
                                         WIB</td>
                             </tr>@empty<tr>
                                     <td colspan="4">Belum ada customer yang membuka detail

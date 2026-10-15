@@ -2,6 +2,63 @@ import Alpine from 'alpinejs';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
 window.Alpine = Alpine;
+
+let previewLogoPromise;
+function loadPreviewImage(url) {
+    return new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = reject;
+        image.src = url;
+    });
+}
+
+async function watermarkedPreview(url) {
+    const config = JSON.parse(document.getElementById('photo-watermark-config').textContent);
+    previewLogoPromise ??= loadPreviewImage(config.url).then((image) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+        const context = canvas.getContext('2d');
+        context.drawImage(image, 0, 0);
+        const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+        let strongestAlpha = 1;
+        for (let i = 3; i < pixels.data.length; i += 4) {
+            strongestAlpha = Math.max(strongestAlpha, pixels.data[i]);
+        }
+        for (let i = 3; i < pixels.data.length; i += 4) {
+            pixels.data[i] = Math.round((pixels.data[i] / strongestAlpha) * 255 * config.opacity);
+        }
+        context.putImageData(pixels, 0, 0);
+        return canvas;
+    });
+    const [photo, logo] = await Promise.all([loadPreviewImage(url), previewLogoPromise]);
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(
+        1,
+        config.maxDimension / Math.max(photo.naturalWidth, photo.naturalHeight),
+    );
+    canvas.width = Math.max(1, Math.round(photo.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(photo.naturalHeight * scale));
+    const context = canvas.getContext('2d');
+    context.drawImage(photo, 0, 0, canvas.width, canvas.height);
+    // Square thumbnails crop the longer edge: use the shorter edge for a consistent logo size.
+    const watermarkEdge = Math.min(canvas.width, canvas.height) * config.widthRatio;
+    const ratio = Math.min(watermarkEdge / logo.width, watermarkEdge / logo.height);
+    const width = Math.max(1, Math.round(logo.width * ratio));
+    const height = Math.max(1, Math.round(logo.height * ratio));
+    context.drawImage(
+        logo,
+        Math.round((canvas.width - width) / 2),
+        Math.round((canvas.height - height) / 2),
+        width,
+        height,
+    );
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.85));
+    if (!blob) throw new Error('Preview gagal');
+    return URL.createObjectURL(blob);
+}
+
 // Reactive fields for the agent listing form.
 Alpine.data('listingForm', (propertyType, transactionType, initialPrice) => ({
     propertyType,
@@ -19,42 +76,61 @@ Alpine.data('listingForm', (propertyType, transactionType, initialPrice) => ({
     },
 }));
 
-// The 12-photo limit includes retained existing photos and the new selection.
+// The 6-photo limit includes retained existing photos and the new selection.
 Alpine.data('imageUpload', (existingCount = 0) => ({
     existingCount,
     removedIds: [],
     previews: [],
     uploadError: '',
     input: null,
+    selection: 0,
     clearSelection() {
+        this.selection++;
         this.previews.forEach((url) => URL.revokeObjectURL(url));
         this.previews = [];
         if (this.input) this.input.value = '';
     },
-    previewFiles(event) {
+    async previewFiles(event) {
         this.input = event.target;
         this.uploadError = '';
         const files = Array.from(event.target.files);
-        const available = Math.max(0, 12 - this.existingCount + this.removedIds.length);
+        const available = Math.max(0, 6 - this.existingCount + this.removedIds.length);
         if (files.length > available) {
             this.clearSelection();
             this.uploadError =
-                'Maksimal 12 foto total. Anda masih dapat memilih ' +
+                'Maksimal 6 foto total. Anda masih dapat memilih ' +
                 available +
                 ' foto. Hapus foto lama jika ingin menggantinya.';
             return;
         }
         this.previews.forEach((url) => URL.revokeObjectURL(url));
+        const selection = ++this.selection;
         this.previews = files.map((file) => URL.createObjectURL(file));
+        const originals = [...this.previews];
+        await Promise.all(
+            originals.map(async (url, index) => {
+                try {
+                    const marked = await watermarkedPreview(url);
+                    if (selection !== this.selection) URL.revokeObjectURL(marked);
+                    else this.previews[index] = marked;
+                    URL.revokeObjectURL(url);
+                } catch {
+                    if (selection === this.selection)
+                        this.uploadError =
+                            'Pratinjau watermark gagal dimuat. Watermark tetap dipasang saat disimpan.';
+                }
+            }),
+        );
     },
     checkCapacity() {
         this.uploadError = '';
-        if (this.existingCount - this.removedIds.length + this.previews.length > 12) {
+        if (this.existingCount - this.removedIds.length + this.previews.length > 6) {
             this.clearSelection();
-            this.uploadError = 'Pilihan foto baru dibatalkan karena total melebihi 12 foto.';
+            this.uploadError = 'Pilihan foto baru dibatalkan karena total melebihi 6 foto.';
         }
     },
     destroy() {
+        this.selection++;
         this.previews.forEach((url) => URL.revokeObjectURL(url));
     },
 }));
@@ -138,8 +214,8 @@ Alpine.data('listingGallery', (existing = []) => ({
     addFiles(event) {
         const files = Array.from(event.target.files);
         this.error = '';
-        if (this.photos.length + files.length > 12) {
-            this.error = 'Maksimal 12 foto total per listing.';
+        if (this.photos.length + files.length > 6) {
+            this.error = 'Maksimal 6 foto total per listing.';
             this.syncFiles();
             return;
         }
@@ -148,13 +224,23 @@ Alpine.data('listingGallery', (existing = []) => ({
             this.syncFiles();
             return;
         }
-        files.forEach((file) =>
-            this.photos.push({
-                key: 'new-' + ++this.counter,
-                file,
-                url: URL.createObjectURL(file),
-            }),
-        );
+        files.forEach((file) => {
+            const key = 'new-' + ++this.counter;
+            const url = URL.createObjectURL(file);
+            this.photos.push({ key, file, url });
+            watermarkedPreview(url)
+                .then((marked) => {
+                    const photo = this.photos.find((item) => item.key === key);
+                    if (photo) {
+                        photo.url = marked;
+                        URL.revokeObjectURL(url);
+                    } else URL.revokeObjectURL(marked);
+                })
+                .catch(() => {
+                    this.error =
+                        'Pratinjau watermark gagal dimuat. Watermark tetap dipasang saat disimpan.';
+                });
+        });
         this.syncFiles();
     },
     makeCover(key) {
