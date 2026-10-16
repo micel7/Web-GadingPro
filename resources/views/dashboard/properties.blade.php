@@ -20,6 +20,7 @@
                 href="{{ route('agent.properties.index', array_merge(request()->except('page'), ['scope' => 'mine'])) }}"
                 class="{{ request('scope') === 'mine' ? 'active' : '' }}"
             >My Listing</a></div>
+        <x-device-listing-drafts />
     @endif
     <section
         class="managed-search-layout"
@@ -46,9 +47,7 @@
             /></aside>
         <div class="managed-results">
             <p class="muted">{{ $properties->total() }} listing ditemukan</p>
-            <section
-                class="panel"
-            ><x-listing-table :properties="$properties" />
+            <section class="panel"><x-listing-table :properties="$properties" />
             </section>
             <x-pagination :items="$properties" />
         </div>

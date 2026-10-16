@@ -20,12 +20,18 @@ class ManagedPropertyController extends Controller
             if ($r->input('scope') === 'mine') {
                 $query->where('agent_id', $r->user()->id);
             } else {
-                $query->where(fn ($q) => $q->where('agent_id', $r->user()->id)->orWhere(fn ($q) => $q->visible()));
+                $query->where(
+                    fn($q) => $q
+                        ->where('agent_id', $r->user()->id)
+                        ->orWhere(fn($q) => $q->visible()),
+                );
             }
         }
         $search->apply($r, $query, true);
 
-        return view('dashboard.properties', ['properties' => $query->paginate(12)->withQueryString()]);
+        return view('dashboard.properties', [
+            'properties' => $query->paginate(12)->withQueryString(),
+        ]);
     }
 
     public function create()
@@ -42,7 +48,8 @@ class ManagedPropertyController extends Controller
                 'transaction_type' => 'sell',
             ]),
             'facilities' => Facility::all(),
-            'agents' => auth()->user()->role === 'admin'
+            'agents' =>
+                auth()->user()->role === 'admin'
                     ? User::where('role', 'agent')->orderBy('name')->pluck('name', 'id')->all()
                     : [],
         ]);
@@ -50,9 +57,17 @@ class ManagedPropertyController extends Controller
 
     public function store(PropertyRequest $r, PropertyService $service)
     {
-        $service->save($r);
+        $saved = $service->save($r);
+        if ($r->expectsJson()) {
+            return response()->json([
+                'saved' => true,
+                'property_id' => $saved->id,
+                'redirect' => route('agent.properties.index'),
+                'message' => 'Listing berhasil disimpan di server.',
+            ]);
+        }
 
-        return redirect('/'.$r->user()->role.'/properties')->with(
+        return redirect('/' . $r->user()->role . '/properties')->with(
             'success',
             'Listing berhasil ditambahkan.',
         );
@@ -66,7 +81,8 @@ class ManagedPropertyController extends Controller
         return view('dashboard.form', [
             'property' => $property,
             'facilities' => Facility::all(),
-            'agents' => auth()->user()->role === 'admin'
+            'agents' =>
+                auth()->user()->role === 'admin'
                     ? User::where('role', 'agent')->orderBy('name')->pluck('name', 'id')->all()
                     : [],
         ]);
@@ -74,9 +90,17 @@ class ManagedPropertyController extends Controller
 
     public function update(PropertyRequest $r, Property $property, PropertyService $service)
     {
-        $service->save($r, $property);
+        $saved = $service->save($r, $property);
+        if ($r->expectsJson()) {
+            return response()->json([
+                'saved' => true,
+                'property_id' => $saved->id,
+                'redirect' => route('agent.properties.index'),
+                'message' => 'Listing berhasil diperbarui di server.',
+            ]);
+        }
 
-        return redirect('/'.$r->user()->role.'/properties')->with(
+        return redirect('/' . $r->user()->role . '/properties')->with(
             'success',
             'Listing berhasil diperbarui.',
         );

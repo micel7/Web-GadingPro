@@ -1,4 +1,4 @@
-const CACHE = 'gadingpro-static-revision-20261016';
+const CACHE = 'gadingpro-static-draft-20261016';
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches
@@ -29,6 +29,6 @@ self.addEventListener('activate', (event) => {
 });
 // Authenticated pages and personal data are fetched from the server only.
 self.addEventListener('fetch', (event) => {
-    if (event.request.mode === 'navigate')
+    if (event.request.mode === 'navigate' && event.request.method === 'GET')
         event.respondWith(fetch(event.request).catch(() => caches.match('/offline.html')));
 });

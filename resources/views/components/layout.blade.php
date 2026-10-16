@@ -47,6 +47,7 @@
     </div>@else<main id="main"><x-flash />{{ $slot }}</main><x-footer />
     @endif
     <x-mobile-navigation />
+    <x-pwa-install-banner />
     @php
         $watermarkFile = public_path(config('property_images.watermark_path'));
         $watermarkVersion = is_file($watermarkFile) ? filemtime($watermarkFile) : 0;

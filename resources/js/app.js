@@ -1,4 +1,7 @@
 import Alpine from 'alpinejs';
+import { listingDraftForm, deviceListingDrafts } from './listing-drafts';
+Alpine.data('listingDraftForm', listingDraftForm);
+Alpine.data('deviceListingDrafts', deviceListingDrafts);
 import AOS from 'aos';
 import 'aos/dist/aos.css';
 window.Alpine = Alpine;
@@ -200,6 +203,62 @@ Alpine.data('listingGallery', (existing = []) => ({
     menu: null,
     error: '',
     counter: 0,
+    init() {
+        this.$nextTick(() => this.publishSnapshot());
+    },
+    publishSnapshot() {
+        this.$el.dispatchEvent(
+            new CustomEvent('listing-gallery-changed', {
+                bubbles: true,
+                detail: {
+                    photos: this.photos.map((photo) => ({
+                        id: photo.id ?? null,
+                        file: photo.file ?? null,
+                    })),
+                    removedIds: [...this.removedIds],
+                },
+            }),
+        );
+    },
+    restoreDraft(snapshot) {
+        this.photos
+            .filter((photo) => photo.file)
+            .forEach((photo) => URL.revokeObjectURL(photo.url));
+        this.removedIds = [...snapshot.removedIds];
+        this.photos = snapshot.photos.flatMap((photo) => {
+            if (photo.id) {
+                const found = existing.find((item) => item.id === photo.id);
+                return found ? [{ ...found, key: 'existing-' + found.id }] : [];
+            }
+            if (!photo.file) return [];
+            return [
+                {
+                    key: 'new-' + ++this.counter,
+                    file: photo.file,
+                    url: URL.createObjectURL(photo.file),
+                },
+            ];
+        });
+        this.syncFiles();
+        this.photos
+            .filter((photo) => photo.file)
+            .forEach((photo) => {
+                const key = photo.key;
+                const url = photo.url;
+                watermarkedPreview(url)
+                    .then((marked) => {
+                        const current = this.photos.find((item) => item.key === key);
+                        if (current) {
+                            current.url = marked;
+                            URL.revokeObjectURL(url);
+                        } else URL.revokeObjectURL(marked);
+                    })
+                    .catch(() => {
+                        this.error =
+                            'Pratinjau watermark tidak tersedia. Foto asli tetap dipulihkan.';
+                    });
+            });
+    },
     syncFiles() {
         const transfer = new DataTransfer();
         let fileIndex = 0;
@@ -210,6 +269,7 @@ Alpine.data('listingGallery', (existing = []) => ({
             }
         });
         this.$refs.files.files = transfer.files;
+        this.publishSnapshot();
     },
     addFiles(event) {
         const files = Array.from(event.target.files);
@@ -278,26 +338,75 @@ window.addEventListener('appinstalled', () => {
     deferredInstallPrompt = null;
     window.dispatchEvent(new CustomEvent('pwa-installed'));
 });
-Alpine.data('pwaInstall', () => ({
+Alpine.data('pwaInstall', (promote = false) => ({
     available: Boolean(deferredInstallPrompt),
     installed:
         window.matchMedia('(display-mode: standalone)').matches || Boolean(navigator.standalone),
+    open: false,
+    dismissed: false,
+    installing: false,
+    timer: null,
     message: '',
+    init() {
+        try {
+            this.dismissed =
+                Number(localStorage.getItem('gadingpro-install-dismissed-until') || 0) > Date.now();
+        } catch {
+            // Installation offers still work when browser storage is unavailable.
+        }
+        if (promote && window.isSecureContext && !this.installed && !this.dismissed) {
+            this.timer = setTimeout(() => {
+                this.open = true;
+            }, 2500);
+        }
+    },
+    dismiss() {
+        this.open = false;
+        this.dismissed = true;
+        if (this.timer) clearTimeout(this.timer);
+        try {
+            localStorage.setItem(
+                'gadingpro-install-dismissed-until',
+                String(Date.now() + 7 * 24 * 60 * 60 * 1000),
+            );
+        } catch {
+            // Closing the offer must remain possible even with blocked storage.
+        }
+    },
+    destroy() {
+        if (this.timer) clearTimeout(this.timer);
+    },
     async install() {
+        if (this.installing || this.installed) return;
         if (!deferredInstallPrompt) {
             this.message =
-                'Buka menu browser dan pilih Instal aplikasi atau Tambahkan ke layar utama. Pada iPhone gunakan Safari → Bagikan → Tambahkan ke Layar Utama.';
+                /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+                    ? 'Di Safari, ketuk Bagikan lalu Tambahkan ke Layar Utama.'
+                    : 'Buka menu browser (⋮) lalu pilih Instal aplikasi atau Tambahkan ke layar utama. Jika pilihan belum tersedia, coba Chrome atau Edge.';
             return;
         }
         const prompt = deferredInstallPrompt;
         deferredInstallPrompt = null;
         this.available = false;
-        await prompt.prompt();
-        const choice = await prompt.userChoice;
-        this.message =
-            choice.outcome === 'accepted'
-                ? 'Ikuti proses pemasangan pada perangkat Anda.'
-                : 'Pemasangan dibatalkan. Anda dapat mencoba lagi melalui menu browser.';
+        this.installing = true;
+        try {
+            await prompt.prompt();
+            const choice = await prompt.userChoice;
+            if (choice.outcome === 'accepted') {
+                this.dismiss();
+                this.message = 'Ikuti proses pemasangan pada perangkat Anda.';
+            } else {
+                this.dismiss();
+                this.message =
+                    'Pemasangan dibatalkan. Anda dapat mencoba lagi melalui menu browser.';
+            }
+        } catch {
+            this.message =
+                'Dialog pemasangan belum tersedia. Gunakan menu browser untuk memasang aplikasi.';
+        } finally {
+            this.installing = false;
+        }
     },
 }));
 Alpine.start();

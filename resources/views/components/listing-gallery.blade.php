@@ -1,6 +1,10 @@
 @props(['images'])
 @php($initialPhotos = $images->map(fn($image) => ['id' => $image->id, 'url' => $image->url])->values())
-<div x-data="listingGallery(@js($initialPhotos))">
+<div
+    x-data="listingGallery(@js($initialPhotos))"
+    data-listing-gallery
+    @restore-listing-gallery="restoreDraft($event.detail)"
+>
     <p class="muted">Minimal 1, maksimal 6 foto total, 5 MB per foto. Foto paling depan otomatis
         menjadi
         cover. Perubahan foto disimpan saat Anda menekan Simpan listing.</p>

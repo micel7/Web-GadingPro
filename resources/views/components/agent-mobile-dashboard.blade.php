@@ -42,6 +42,7 @@
             href="{{ route('agent.properties.index', ['scope' => 'mine']) }}"
         >Lihat semua →</a>
     </div>
+    <x-device-listing-drafts />
     <div class="mobile-dashboard-listings">
         <x-listing-table :properties="$properties->take(3)" />
     </div>

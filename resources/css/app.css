@@ -3983,3 +3983,144 @@ body {
         font-size: 28px;
     }
 }
+
+/* Installation offer is non-modal and can be dismissed independently of forms. */
+.pwa-install-banner {
+    position: fixed;
+    z-index: 1100;
+    top: max(16px, env(safe-area-inset-top));
+    right: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    width: min(450px, calc(100vw - 32px));
+    padding: 20px 48px 20px 18px;
+    background: #fff;
+    color: #112f50;
+    border: 1px solid #dce4ed;
+    border-top: 4px solid #f47a24;
+    border-radius: 16px;
+    box-shadow: 0 12px 44px #102f5433;
+}
+.pwa-install-banner > img {
+    flex: 0 0 48px;
+    border-radius: 12px;
+}
+.pwa-install-content {
+    min-width: 0;
+}
+.pwa-install-content strong {
+    display: block;
+    font-size: 17px;
+    line-height: 1.4;
+}
+.pwa-install-content > p {
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+.pwa-install-content .button {
+    margin-top: 12px;
+    min-height: 44px;
+    padding: 10px 18px;
+    font-size: 14px;
+}
+.pwa-install-close {
+    position: absolute;
+    right: 4px;
+    top: 4px;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    background: transparent;
+    color: #516579;
+    font-size: 26px;
+    cursor: pointer;
+}
+.pwa-install-close:focus-visible {
+    outline: 2px solid #f47a24;
+    border-radius: 8px;
+}
+.pwa-install-message {
+    color: #516579;
+}
+.pwa-banner-enter {
+    transition:
+        opacity 0.2s,
+        transform 0.2s;
+}
+.pwa-banner-hidden {
+    opacity: 0;
+    transform: translateY(-20px);
+}
+.pwa-banner-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+@media (max-width: 767px) {
+    .pwa-install-banner {
+        right: 12px;
+        width: calc(100vw - 24px);
+        padding-left: 14px;
+        gap: 10px;
+    }
+    .pwa-install-content strong {
+        font-size: 16px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .pwa-banner-enter {
+        transition: none;
+    }
+}
+
+.listing-draft-status {
+    padding: 16px;
+    margin-block: 18px;
+    border: 1px solid #dce4ed;
+    border-radius: 12px;
+    background: #f3f7fc;
+    font-size: 15px;
+}
+.listing-draft-status p:empty {
+    display: none;
+}
+.listing-draft-status .table-actions {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.listing-draft-status ul {
+    margin-top: 12px;
+    color: #a5361c;
+    padding-left: 20px;
+}
+.device-draft-list {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+}
+.device-draft-list article {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 14px;
+    border: 1px solid #dce4ed;
+    border-radius: 12px;
+    min-width: 0;
+}
+.device-draft-list article > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.device-draft-list small {
+    color: #647587;
+}
+@media (max-width: 767px) {
+    .device-draft-list article {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}

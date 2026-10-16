@@ -4,6 +4,8 @@ namespace App\Http\Requests;
 
 use App\Models\Property;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class PropertyRequest extends FormRequest
@@ -41,9 +43,25 @@ class PropertyRequest extends FormRequest
 
     public function rules(): array
     {
+        // A confirmed retry may refer to photo IDs already removed by the first request.
+        // Return the stored result instead of validating and applying the mutation twice.
+        $token = $this->input('submission_id');
+        if (is_string($token) && Str::isUuid($token)) {
+            $receipts = DB::table('listing_submissions')
+                ->where('token', $token)
+                ->where('user_id', $this->user()->id);
+            if ($this->route('property')) {
+                $receipts->where('property_id', $this->route('property')->id);
+            }
+            if ($receipts->exists()) {
+                return ['submission_id' => ['required', 'uuid']];
+            }
+        }
+
         return [
+            'submission_id' => ['nullable', 'uuid'],
             'agent_id' => [
-                Rule::requiredIf($this->user()->role === 'admin' && ! $this->route('property')),
+                Rule::requiredIf($this->user()->role === 'admin' && !$this->route('property')),
                 'nullable',
                 'integer',
                 Rule::exists('users', 'id')->where('role', 'agent'),
@@ -59,16 +77,62 @@ class PropertyRequest extends FormRequest
             'city' => ['required', 'string', 'max:100'],
             'province' => ['required', 'string', 'max:100'],
             'postal_code' => ['nullable', 'regex:/^[0-9]{5}$/'],
-            'bedrooms' => ['required_unless:property_type,Tanah', 'nullable', 'integer', 'min:0', 'max:100'],
-            'bathrooms' => ['required_unless:property_type,Tanah', 'nullable', 'integer', 'min:0', 'max:100'],
+            'bedrooms' => [
+                'required_unless:property_type,Tanah',
+                'nullable',
+                'integer',
+                'min:0',
+                'max:100',
+            ],
+            'bathrooms' => [
+                'required_unless:property_type,Tanah',
+                'nullable',
+                'integer',
+                'min:0',
+                'max:100',
+            ],
             'land_area' => ['required', 'numeric', 'min:0', 'max:99999999'],
-            'building_area' => ['required_unless:property_type,Tanah', 'nullable', 'numeric', 'min:0', 'max:99999999'],
-            'floors' => ['required_unless:property_type,Tanah', 'nullable', 'integer', 'min:0', 'max:200'],
-            'electricity' => ['required_unless:property_type,Tanah', 'nullable', 'integer', 'min:0', 'max:10000000'],
-            'garage' => ['required_unless:property_type,Tanah', 'nullable', 'integer', 'min:0', 'max:1000'],
-            'carport' => ['required_unless:property_type,Tanah', 'nullable', 'integer', 'min:0', 'max:1000'],
+            'building_area' => [
+                'required_unless:property_type,Tanah',
+                'nullable',
+                'numeric',
+                'min:0',
+                'max:99999999',
+            ],
+            'floors' => [
+                'required_unless:property_type,Tanah',
+                'nullable',
+                'integer',
+                'min:0',
+                'max:200',
+            ],
+            'electricity' => [
+                'required_unless:property_type,Tanah',
+                'nullable',
+                'integer',
+                'min:0',
+                'max:10000000',
+            ],
+            'garage' => [
+                'required_unless:property_type,Tanah',
+                'nullable',
+                'integer',
+                'min:0',
+                'max:1000',
+            ],
+            'carport' => [
+                'required_unless:property_type,Tanah',
+                'nullable',
+                'integer',
+                'min:0',
+                'max:1000',
+            ],
             'certificate' => ['required', Rule::in(Property::CERTIFICATES)],
-            'furnishing' => ['required_unless:property_type,Tanah', 'nullable', Rule::in(Property::FURNISHINGS)],
+            'furnishing' => [
+                'required_unless:property_type,Tanah',
+                'nullable',
+                Rule::in(Property::FURNISHINGS),
+            ],
             'status' => [
                 'required',
                 Rule::in(array_keys(Property::STATUSES)),
@@ -88,11 +152,16 @@ class PropertyRequest extends FormRequest
             'is_featured' => ['sometimes', 'boolean'],
             'facilities' => ['array'],
             'facilities.*' => ['integer', 'exists:facilities,id'],
-            'photo_order' => ['sometimes', 'array', 'max:'.config('property_images.max_photos')],
+            'photo_order' => ['sometimes', 'array', 'max:' . config('property_images.max_photos')],
             'photo_order.*' => ['string', 'regex:/^(existing|new):[0-9]+$/', 'distinct'],
-            'images' => ['array', 'max:'.config('property_images.max_photos')],
+            'images' => ['array', 'max:' . config('property_images.max_photos')],
             'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'cover_index' => ['nullable', 'integer', 'min:0', 'max:'.(config('property_images.max_photos') - 1)],
+            'cover_index' => [
+                'nullable',
+                'integer',
+                'min:0',
+                'max:' . (config('property_images.max_photos') - 1),
+            ],
             'cover_image_id' => [
                 'nullable',
                 'integer',
