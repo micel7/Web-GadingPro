@@ -1,5 +1,11 @@
 @props(['name', 'label', 'options' => [], 'value' => '', 'placeholder' => null])<label class="field">
-    <span>{{ $label }}</span><select
+    <span>{{ $label }} @if ($attributes->has('required'))
+            <span
+                class="required-marker"
+                aria-hidden="true"
+            >*</span>
+        @endif
+    </span><select
         name="{{ $name }}"
         {{ $attributes }}
     >

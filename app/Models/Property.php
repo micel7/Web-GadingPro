@@ -70,7 +70,7 @@ class Property extends Model
         'inactive' => 'Nonaktif',
     ];
 
-    const CERTIFICATES = ['SHM', 'HGB', 'SHMSRS', 'Lainnya'];
+    const CERTIFICATES = ['SHM', 'HGB', 'SHMRS', 'Surat Ijo', 'PPJB', 'HPL', 'Lainnya'];
 
     const FURNISHINGS = ['Furnished', 'Semi Furnished', 'Unfurnished'];
 
@@ -79,6 +79,11 @@ class Property extends Model
     protected function casts(): array
     {
         return ['price' => 'decimal:2', 'is_featured' => 'boolean', 'published_at' => 'datetime'];
+    }
+
+    public function getCertificateAttribute($value): ?string
+    {
+        return $value === 'SHMSRS' ? 'SHMRS' : $value;
     }
 
     public function getRouteKeyName(): string

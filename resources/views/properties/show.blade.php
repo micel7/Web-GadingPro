@@ -49,13 +49,11 @@
                         {{ $property->transaction_type === 'rent' ? 'sewa per tahun' : 'penawaran' }}
                         ·
                         {{ $property->certificate }} · {{ $property->furnishing }}</p>
-                    <h2>Tentang properti ini</h2>
-                    <p class="description">{{ $property->description }}</p>
                 </section>
                 <section class="detail-block">
                     <h2>Spesifikasi properti</h2>
                     <dl class="specification-grid">
-                        @foreach (['bedrooms' => 'Kamar tidur', 'bathrooms' => 'Kamar mandi', 'land_area' => 'Luas tanah (m²)', 'building_area' => 'Luas bangunan (m²)', 'floors' => 'Jumlah lantai', 'electricity' => 'Listrik (VA)', 'certificate' => 'Sertifikat', 'furnishing' => 'Interior', 'garage' => 'Garasi', 'carport' => 'Carport', 'land_dimensions' => 'Dimensi tanah', 'facing' => 'Hadap', 'surroundings' => 'Kondisi sekitar'] as $field => $label)
+                        @foreach (['land_area' => 'LT / Luas tanah (m²)', 'building_area' => 'LB / Luas bangunan (m²)', 'floors' => 'Lantai', 'bedrooms' => 'Kamar tidur', 'bathrooms' => 'Kamar mandi', 'electricity' => 'Listrik (VA)', 'certificate' => 'Sertifikat', 'furnishing' => 'Interior', 'garage' => 'Garasi', 'carport' => 'Carport', 'land_dimensions' => 'Dimensi tanah', 'facing' => 'Hadap', 'surroundings' => 'Kondisi sekitar'] as $field => $label)
                             @if (
                                 $property->property_type !== 'Tanah' ||
                                     in_array($field, ['land_area', 'certificate', 'land_dimensions', 'facing', 'surroundings']))
@@ -66,6 +64,10 @@
                             @endif
                         @endforeach
                     </dl>
+                </section>
+                <section class="detail-block">
+                    <h2>Deskripsi properti</h2>
+                    <p class="description">{{ $property->description }}</p>
                 </section>
             </div>
             <aside>

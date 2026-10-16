@@ -267,6 +267,39 @@ Alpine.data('listingGallery', (existing = []) => ({
             .forEach((photo) => URL.revokeObjectURL(photo.url));
     },
 }));
+// The browser controls when an install prompt is available.
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    window.dispatchEvent(new CustomEvent('pwa-install-ready'));
+});
+window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    window.dispatchEvent(new CustomEvent('pwa-installed'));
+});
+Alpine.data('pwaInstall', () => ({
+    available: Boolean(deferredInstallPrompt),
+    installed:
+        window.matchMedia('(display-mode: standalone)').matches || Boolean(navigator.standalone),
+    message: '',
+    async install() {
+        if (!deferredInstallPrompt) {
+            this.message =
+                'Buka menu browser dan pilih Instal aplikasi atau Tambahkan ke layar utama. Pada iPhone gunakan Safari → Bagikan → Tambahkan ke Layar Utama.';
+            return;
+        }
+        const prompt = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        this.available = false;
+        await prompt.prompt();
+        const choice = await prompt.userChoice;
+        this.message =
+            choice.outcome === 'accepted'
+                ? 'Ikuti proses pemasangan pada perangkat Anda.'
+                : 'Pemasangan dibatalkan. Anda dapat mencoba lagi melalui menu browser.';
+    },
+}));
 Alpine.start();
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (!reduced) {

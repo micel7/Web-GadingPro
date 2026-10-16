@@ -29,6 +29,11 @@ class PropertyService
                         ->images()
                         ->whereNotIn('id', $request->input('remove_images', []))
                         ->count();
+                if ($retained + count($request->file('images', [])) < 1) {
+                    throw ValidationException::withMessages([
+                        'images' => 'Minimal 1 foto properti wajib diunggah.',
+                    ]);
+                }
                 if ($retained + count($request->file('images', [])) > config('property_images.max_photos')) {
                     throw ValidationException::withMessages([
                         'images' => 'Maksimal 6 foto total per listing. Hapus foto lama sebelum menambah foto baru.',

@@ -17,6 +17,21 @@ class PropertyRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        if ($this->input('property_type') === 'Tanah') {
+            $this->merge([
+                'bedrooms' => 0,
+                'bathrooms' => 0,
+                'building_area' => 0,
+                'floors' => 0,
+                'electricity' => 0,
+                'garage' => 0,
+                'carport' => 0,
+                'furnishing' => 'Unfurnished',
+            ]);
+        }
+        if ($this->input('certificate') === 'SHMSRS') {
+            $this->merge(['certificate' => 'SHMRS']);
+        }
         // Accept Indonesian thousands separators, keeping the database value numeric.
         $price = $this->input('price');
         if (is_string($price) && preg_match('/^\d{1,3}(\.\d{3})+$/', $price)) {
@@ -33,7 +48,7 @@ class PropertyRequest extends FormRequest
                 'integer',
                 Rule::exists('users', 'id')->where('role', 'agent'),
             ],
-            'market_category' => ['nullable', Rule::in(Property::CATEGORYPROPERTY)],
+            'market_category' => ['required', Rule::in(Property::CATEGORYPROPERTY)],
             'title' => ['required', 'string', 'max:180'],
             'description' => ['required', 'string', 'max:15000'],
             'transaction_type' => ['required', Rule::in(['sell', 'rent'])],
@@ -44,16 +59,16 @@ class PropertyRequest extends FormRequest
             'city' => ['required', 'string', 'max:100'],
             'province' => ['required', 'string', 'max:100'],
             'postal_code' => ['nullable', 'regex:/^[0-9]{5}$/'],
-            'bedrooms' => ['required', 'integer', 'min:0', 'max:100'],
-            'bathrooms' => ['required', 'integer', 'min:0', 'max:100'],
+            'bedrooms' => ['required_unless:property_type,Tanah', 'nullable', 'integer', 'min:0', 'max:100'],
+            'bathrooms' => ['required_unless:property_type,Tanah', 'nullable', 'integer', 'min:0', 'max:100'],
             'land_area' => ['required', 'numeric', 'min:0', 'max:99999999'],
-            'building_area' => ['required', 'numeric', 'min:0', 'max:99999999'],
-            'floors' => ['required', 'integer', 'min:0', 'max:200'],
-            'electricity' => ['required', 'integer', 'min:0', 'max:10000000'],
-            'garage' => ['required', 'integer', 'min:0', 'max:1000'],
-            'carport' => ['required', 'integer', 'min:0', 'max:1000'],
+            'building_area' => ['required_unless:property_type,Tanah', 'nullable', 'numeric', 'min:0', 'max:99999999'],
+            'floors' => ['required_unless:property_type,Tanah', 'nullable', 'integer', 'min:0', 'max:200'],
+            'electricity' => ['required_unless:property_type,Tanah', 'nullable', 'integer', 'min:0', 'max:10000000'],
+            'garage' => ['required_unless:property_type,Tanah', 'nullable', 'integer', 'min:0', 'max:1000'],
+            'carport' => ['required_unless:property_type,Tanah', 'nullable', 'integer', 'min:0', 'max:1000'],
             'certificate' => ['required', Rule::in(Property::CERTIFICATES)],
-            'furnishing' => ['required', Rule::in(Property::FURNISHINGS)],
+            'furnishing' => ['required_unless:property_type,Tanah', 'nullable', Rule::in(Property::FURNISHINGS)],
             'status' => [
                 'required',
                 Rule::in(array_keys(Property::STATUSES)),
@@ -66,9 +81,9 @@ class PropertyRequest extends FormRequest
                     }
                 },
             ],
-            'recommendation_category' => ['nullable', Rule::in(Property::RECOMMENDATIONS)],
-            'land_dimensions' => ['nullable', 'string', 'max:100'],
-            'facing' => ['nullable', Rule::in(Property::FACINGS)],
+            'recommendation_category' => ['required', Rule::in(Property::RECOMMENDATIONS)],
+            'land_dimensions' => ['required', 'string', 'max:100'],
+            'facing' => ['required', Rule::in(Property::FACINGS)],
             'surroundings' => ['nullable', Rule::in(Property::SURROUNDINGS)],
             'is_featured' => ['sometimes', 'boolean'],
             'facilities' => ['array'],

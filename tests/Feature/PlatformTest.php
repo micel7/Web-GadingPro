@@ -31,6 +31,10 @@ class PlatformTest extends TestCase
     private function payload(): array
     {
         return [
+            'market_category' => Property::CATEGORYPROPERTY[0],
+            'recommendation_category' => Property::RECOMMENDATIONS[0],
+            'land_dimensions' => '9 x 20 m',
+            'facing' => Property::FACINGS[0],
             'title' => 'Rumah baru Citraland',
             'description' => 'Hunian keluarga dengan taman dan akses strategis.',
             'transaction_type' => 'sell',

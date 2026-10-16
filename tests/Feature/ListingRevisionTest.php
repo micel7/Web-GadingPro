@@ -20,6 +20,7 @@ class ListingRevisionTest extends TestCase
     public function test_formatted_price_is_saved_as_numeric(): void
     {
         $p = Property::factory()->create();
+        $p->images()->create(['path' => 'seed/photo.png']);
         $data = $p->toArray();
         $data['price'] = '1.750.000.000';
         $this->actingAs($p->agent)
@@ -68,6 +69,7 @@ class ListingRevisionTest extends TestCase
     public function test_market_category_is_saved_validated_and_form_fields_are_ordered(): void
     {
         $property = Property::factory()->create();
+        $property->images()->create(['path' => 'seed/photo.png']);
         $this->actingAs($property->agent);
         foreach (Property::CATEGORYPROPERTY as $category) {
             $data = $property->fresh()->toArray();

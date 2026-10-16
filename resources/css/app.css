@@ -3860,3 +3860,126 @@ body {
         height: 27px;
     }
 }
+
+/* Revision 15/10: readable typography, compact row-first specifications. */
+body {
+    font-size: 16px;
+}
+.nav-links,
+.nav-actions,
+.dashboard-sidebar nav a {
+    font-size: 15px;
+}
+.field,
+.field > span,
+.field > label,
+.field input,
+.field select,
+.field textarea {
+    font-size: 16px;
+}
+.muted,
+.description,
+.contact-card p,
+.detail-heading p,
+.table-scroll td {
+    font-size: 15px;
+}
+.property-card h3 {
+    font-size: 19px;
+}
+.property-specs,
+.property-agent,
+.table-property small,
+.mobile-card-actions {
+    font-size: 14px;
+}
+.badge,
+.recommendation-tag,
+.transaction-tag {
+    text-transform: uppercase;
+    font-size: 13px;
+    letter-spacing: 0.035em;
+}
+.detail-block {
+    margin-bottom: 22px;
+    padding-bottom: 20px;
+}
+.specification-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: row;
+    gap: 12px 18px;
+}
+.specification-grid > div {
+    display: block;
+    padding-bottom: 10px;
+    font-size: 16px;
+    min-width: 0;
+}
+.specification-grid dt {
+    font-size: 14px;
+    margin-bottom: 4px;
+    color: #647587;
+}
+.specification-grid dd {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+.required-marker {
+    color: #be4219;
+}
+.required-fields-note {
+    margin-bottom: 18px;
+    font-size: 14px;
+    color: #647587;
+}
+.password-field {
+    position: relative;
+}
+.password-field input {
+    padding-right: 54px;
+    width: 100%;
+}
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    background: transparent;
+    border: 0;
+    color: #112f50;
+    cursor: pointer;
+}
+.password-toggle:focus-visible {
+    outline: 2px solid #f47a24;
+    border-radius: 8px;
+}
+.pwa-install-panel {
+    margin-bottom: 24px;
+}
+.pwa-install-panel .button {
+    margin-block: 16px;
+}
+@media (max-width: 767px) {
+    .specification-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+    .property-specs,
+    .workspace-shortcuts .mobile-tile-grid a,
+    .mobile-bottom-nav a,
+    .responsive-listing-table td,
+    .responsive-activity-table td {
+        font-size: 14px;
+    }
+    .detail-block h2 {
+        font-size: 23px;
+    }
+    .detail-heading h1 {
+        font-size: 28px;
+    }
+}

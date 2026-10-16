@@ -5,7 +5,10 @@
 >
     <div class="two-columns">
         @foreach (['province' => 'Provinsi', 'city' => 'Kota / Kabupaten', 'area' => 'Kecamatan'] as $field => $label)
-            <div class="location-field"><label class="field"><span>{{ $label }}</span><input
+            <div class="location-field"><label class="field"><span>{{ $label }} <span
+                            class="required-marker"
+                            aria-hidden="true"
+                        >*</span></span><input
                         name="{{ $field }}"
                         x-model="{{ $field }}"
                         @input.debounce.250ms="search('{{ $field }}')"

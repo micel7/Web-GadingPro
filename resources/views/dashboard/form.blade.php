@@ -16,6 +16,8 @@
         class="listing-form"
         x-data="listingForm(@js(old('property_type', $property->property_type ?? 'Rumah')), @js(old('transaction_type', $property->transaction_type ?? 'sell')), @js(old('price', $property->price)))"
     >@csrf
+        <p class="required-fields-note">Kolom bertanda * wajib diisi. Nilai 0 dapat digunakan bila
+            spesifikasi tidak tersedia pada properti ini.</p>
         @if ($property->exists)
             @method('PUT')
         @endif
@@ -25,10 +27,14 @@
             <p class="eyebrow">01 · INFORMASI DASAR</p>
             <h2>Kenalkan properti Anda.</h2>
             <fieldset class="category-radio-group">
-                <legend>Kategori properti</legend>
+                <legend>Kategori properti <span
+                        class="required-marker"
+                        aria-hidden="true"
+                    >*</span></legend>
                 <div class="category-radio-buttons">
                     @foreach (\App\Models\Property::CATEGORYPROPERTY as $category)
                         <label><input
+                                required
                                 type="radio"
                                 name="market_category"
                                 value="{{ $category }}"
@@ -73,6 +79,7 @@
                 />
             </div>
             <x-select
+                required
                 name="recommendation_category"
                 label="Kategori rekomendasi khusus"
                 :options="array_combine(
@@ -80,7 +87,7 @@
                     \App\Models\Property::RECOMMENDATIONS,
                 )"
                 :value="$property->recommendation_category"
-                placeholder="Tanpa kategori"
+                placeholder="Pilih rekomendasi khusus"
             />
         </section>
 
@@ -121,7 +128,10 @@
                 maxlength="180"
             />
             <label class="field">
-                <span>Deskripsi (termasuk fasilitas)</span>
+                <span>Deskripsi (termasuk fasilitas) <span
+                        class="required-marker"
+                        aria-hidden="true"
+                    >*</span></span>
                 <textarea
                     name="description"
                     rows="6"
@@ -154,7 +164,7 @@
             <p class="eyebrow">05 · SPESIFIKASI</p>
             <h2>Detail yang membuat perbedaan.</h2>
             <div class="form-grid">
-                @foreach (['bedrooms' => 'Kamar tidur', 'bathrooms' => 'Kamar mandi', 'land_area' => 'Luas tanah (m²)', 'building_area' => 'Luas bangunan (m²)', 'floors' => 'Lantai', 'electricity' => 'Listrik (VA)', 'garage' => 'Garasi', 'carport' => 'Carport'] as $field => $label)
+                @foreach (['land_area' => 'Luas tanah (m²)', 'building_area' => 'Luas bangunan (m²)', 'floors' => 'Lantai', 'bedrooms' => 'Kamar tidur', 'bathrooms' => 'Kamar mandi', 'electricity' => 'Listrik (VA)', 'garage' => 'Garasi', 'carport' => 'Carport'] as $field => $label)
                     <div
                         x-show="propertyType!=='Tanah' || @js($field)==='land_area'">
                         <x-input
@@ -166,11 +176,13 @@
                                 ? '0.01'
                                 : '1'"
                             :value="$property->$field ?? 0"
-                            required
+                            x-bind:required="propertyType !== 'Tanah' ||
+                                @js($field) === 'land_area'"
                         />
                     </div>
                 @endforeach
                 <x-select
+                    required
                     name="certificate"
                     label="Sertifikat"
                     :options="array_combine(
@@ -181,6 +193,7 @@
                 />
                 <div x-show="propertyType!=='Tanah'">
                     <x-select
+                        x-bind:required="propertyType !== 'Tanah'"
                         name="furnishing"
                         label="Kondisi interior"
                         :options="array_combine(
@@ -193,11 +206,13 @@
             </div>
             <div class="form-grid">
                 <x-input
+                    required
                     name="land_dimensions"
                     label="Dimensi tanah (contoh: 10 × 20 m)"
                     :value="$property->land_dimensions"
                 />
                 <x-select
+                    required
                     name="facing"
                     label="Hadap"
                     :options="array_combine(
@@ -228,6 +243,7 @@
             <p class="eyebrow">06 · PUBLIKASI</p>
             <h2>Atur status listing.</h2>
             <x-select
+                required
                 name="status"
                 label="Status listing"
                 :options="\App\Models\Property::STATUSES"

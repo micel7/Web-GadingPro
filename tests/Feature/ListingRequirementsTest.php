@@ -90,6 +90,7 @@ class ListingRequirementsTest extends TestCase
     public function test_agent_changes_need_reapproval_and_keep_existing_facilities(): void
     {
         $p = Property::factory()->create();
+        $p->images()->create(['path' => 'seed/photo.png']);
         $facility = Facility::create(['name' => 'Kolam']);
         $p->facilities()->attach($facility);
         $data = $p->toArray();

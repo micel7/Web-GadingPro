@@ -23,7 +23,7 @@ class MobileRevisionTest extends TestCase
     public function test_agent_can_browse_and_filter_other_public_listings_but_not_edit_them(): void
     {
         $agent = User::factory()->create(['role' => 'agent']);
-        $own = Property::factory()->create(['agent_id' => $agent->id, 'title' => 'Own Listing']);
+        $own = Property::factory()->create(['agent_id' => $agent->id, 'recommendation_category' => null, 'title' => 'Own Listing']);
         $other = Property::factory()->create(['title' => 'Other Public Listing', 'transaction_type' => 'rent', 'recommendation_category' => Property::RECOMMENDATIONS[0]]);
         Property::factory()->create(['title' => 'Other Private Listing', 'approval_status' => 'pending']);
         $this->actingAs($agent)->get('/agent/properties')->assertOk()->assertSee($other->title)->assertDontSee('Other Private Listing')->assertDontSee('/agent/properties/'.$other->slug.'/edit', false);

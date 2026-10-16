@@ -1,4 +1,4 @@
-const CACHE = 'gadingpro-static-1792037753115';
+const CACHE = 'gadingpro-static-revision-20261016';
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches
@@ -14,7 +14,18 @@ self.addEventListener('install', (event) => {
     self.skipWaiting();
 });
 self.addEventListener('activate', (event) => {
-    event.waitUntil(self.clients.claim());
+    event.waitUntil(
+        caches
+            .keys()
+            .then((keys) =>
+                Promise.all(
+                    keys
+                        .filter((key) => key.startsWith('gadingpro-static-') && key !== CACHE)
+                        .map((key) => caches.delete(key)),
+                ),
+            )
+            .then(() => self.clients.claim()),
+    );
 });
 // Authenticated pages and personal data are fetched from the server only.
 self.addEventListener('fetch', (event) => {
