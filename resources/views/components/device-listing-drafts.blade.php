@@ -29,6 +29,14 @@
             :key="draft.key"
         >
             <article>
+                <button
+                    type="button"
+                    class="device-draft-remove"
+                    @click="removeDraft(draft.key)"
+                    :disabled="deletingKey !== null"
+                    :aria-label="'Hapus draft ' + draft.title"
+                    title="Hapus draft"
+                >✕</button>
                 <div>
                     <strong x-text="draft.title"></strong>
                     <p

@@ -51,13 +51,44 @@ function identifier() {
         .join('');
 }
 
+const DRAFT_FIELDS = [
+    'title', 'description', 'price', 'address', 'area', 'city', 'province',
+    'market_category', 'recommendation_category', 'land_dimensions', 'facing',
+    'property_type', 'transaction_type', 'bedrooms', 'bathrooms', 'land_area',
+    'building_area', 'floors', 'electricity', 'certificate', 'furnishing',
+    'garage', 'carport', 'surroundings',
+];
+const LEGACY_DEFAULTS = {
+    city: ['Surabaya'], province: ['Jawa Timur'], property_type: ['Rumah'],
+    transaction_type: ['sell'], floors: ['2'], electricity: ['2200'],
+    bedrooms: ['0'], bathrooms: ['0'], building_area: ['0'], garage: ['0'], carport: ['0'],
+};
+
+export function filledDraftFieldCount(record) {
+    const baseline = record.baselineFields || LEGACY_DEFAULTS;
+    return DRAFT_FIELDS.filter((name) => {
+        const values = record.fields?.[name] || [];
+        const initial = baseline[name] || [];
+        return values.some((value) => String(value).trim() !== '')
+            && JSON.stringify(values.map(String)) !== JSON.stringify(initial.map(String));
+    }).length;
+}
+
+export function isEmptyDraft(record) {
+    return filledDraftFieldCount(record) === 0
+        && !(record.gallery?.photos?.length)
+        && !(record.gallery?.removedIds?.length);
+}
+
 export function hasDraftContent(record) {
-    if (record.meaningful === true) return true;
-    if (record.meaningful === false) return false;
-    if (record.gallery?.photos?.length) return true;
-    return ['title', 'description', 'price', 'address', 'market_category', 'recommendation_category', 'land_dimensions', 'facing'].some(
-        (name) => (record.fields?.[name] || []).some((value) => String(value).trim() !== ''),
-    );
+    if (record.propertyId) {
+        return filledDraftFieldCount(record) > 0
+            || Boolean(record.gallery?.photos?.some((photo) => photo.file))
+            || Boolean(record.gallery?.removedIds?.length);
+    }
+    if (filledDraftFieldCount(record) >= 3) return true;
+    // Keep older photo-bearing drafts recoverable; do not silently discard uploads.
+    return record.draftPolicy !== 3 && Boolean(record.gallery?.photos?.length);
 }
 
 export function listingDraftForm(config) {
@@ -97,6 +128,10 @@ export function listingDraftForm(config) {
             this.initialFields = this.record().fields;
             try {
                 this.recovery = await drafts.get(this.key);
+                if (this.recovery && isEmptyDraft(this.recovery)) {
+                    await drafts.remove(this.key);
+                    this.recovery = null;
+                }
                 if (this.recovery && hasDraftContent(this.recovery)) {
                     this.recoveryVisible = true;
                     this.notice =
@@ -149,10 +184,8 @@ export function listingDraftForm(config) {
                 title: fields.title?.[0] || 'Listing belum diberi judul',
                 updatedAt: Date.now(),
                 fields,
-                meaningful: Boolean(this.gallerySnapshot?.photos?.length) || Object.entries(fields).some(
-                    ([name, values]) => JSON.stringify(values) !== JSON.stringify(this.initialFields?.[name] || [])
-                        && values.some((value) => String(value).trim() !== ''),
-                ),
+                draftPolicy: 3,
+                baselineFields: this.initialFields,
                 gallery: this.gallerySnapshot
                     ? {
                           photos: this.gallerySnapshot.photos.map((photo) => ({
@@ -176,7 +209,7 @@ export function listingDraftForm(config) {
                 await this.saveChain;
                 this.storageWarning = '';
                 if (!hasDraftContent(record)) {
-                    this.notice = explicit ? 'Form masih kosong. Isi data listing untuk menyimpan draft.' : '';
+                    this.notice = explicit ? 'Isi minimal 3 kolom terlebih dahulu agar tersimpan sebagai draft. Nilai bawaan dan foto tidak dihitung sebagai kolom.' : '';
                     window.dispatchEvent(new CustomEvent('listing-draft-saved'));
                     return false;
                 }
@@ -195,6 +228,7 @@ export function listingDraftForm(config) {
             if (!this.recovery) return;
             this.restoring = true;
             const fields = this.recovery.fields;
+            this.initialFields = this.recovery.baselineFields || this.initialFields;
             for (const element of Array.from(this.form.elements)) {
                 if (
                     !element.name ||
@@ -308,16 +342,39 @@ export function deviceListingDrafts(account) {
     return {
         records: [],
         error: '',
+        deletingKey: null,
         async init() {
             await this.refresh();
         },
         async refresh() {
             try {
-                this.records = (await drafts.forAccount(String(account))).filter(hasDraftContent).sort(
+                const records = await drafts.forAccount(String(account));
+                await Promise.all(records.filter(isEmptyDraft).map((record) => drafts.remove(record.key)));
+                this.records = records.filter(hasDraftContent).sort(
                     (a, b) => b.updatedAt - a.updatedAt,
                 );
+                this.error = '';
             } catch {
                 this.error = 'Draft perangkat tidak dapat dibaca pada browser ini.';
+            }
+        },
+        async removeDraft(key) {
+            if (this.deletingKey || !this.records.some((record) => record.key === key)) return;
+            if (!window.confirm('Hapus draft ini beserta foto yang tersimpan di perangkat?')) return;
+            this.deletingKey = key;
+            try {
+                const record = await drafts.get(key);
+                if (record && String(record.account) !== String(account)) {
+                    throw new Error('Draft bukan milik akun ini.');
+                }
+                await drafts.remove(key);
+                this.records = this.records.filter((item) => item.key !== key);
+                this.error = '';
+                window.dispatchEvent(new CustomEvent('listing-draft-saved'));
+            } catch {
+                this.error = 'Draft gagal dihapus. Coba lagi; data draft tetap dipertahankan.';
+            } finally {
+                this.deletingKey = null;
             }
         },
         formattedDate(timestamp) {

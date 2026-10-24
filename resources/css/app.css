@@ -4336,3 +4336,35 @@ body {
         height: 23px;
     }
 }
+
+.device-draft-list article {
+    position: relative;
+    padding-right: 66px;
+}
+.device-draft-remove {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid #f0d2d2;
+    border-radius: 50%;
+    background: #fff5f5;
+    color: #c32b2b;
+    font-size: 20px;
+    cursor: pointer;
+}
+.device-draft-remove:hover {
+    background: #ffe5e5;
+}
+.device-draft-remove:focus-visible {
+    outline: 2px solid #c32b2b;
+    outline-offset: 3px;
+}
+.device-draft-remove:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}

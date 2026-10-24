@@ -303,9 +303,7 @@
                     :options="\App\Models\Property::STATUSES"
                     :value="$property->status"
                 />
-                <p class="muted">Listing baru dan setiap perubahan menunggu persetujuan admin.
-                    Draft
-                    dan Nonaktif tidak tampil di publik.</p>
+                <p class="muted">Listing berstatus Aktif langsung tampil di website. Draft dan Nonaktif tidak tampil di publik.</p>
                 @if (auth()->user()->role === 'admin')
                     <label class="checkbox-label">
                         <input
@@ -316,6 +314,7 @@
                         > Jadikan listing unggulan</label>
                 @endif
             </section>
+            <p class="muted">Draft perangkat otomatis tersimpan setelah minimal 3 kolom diisi. Nilai bawaan dan foto tidak dihitung sebagai kolom.</p>
             <div class="form-submit">
                 <x-button
                     x-bind:disabled="submitting"
