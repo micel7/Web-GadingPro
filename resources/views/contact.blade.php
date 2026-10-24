@@ -6,20 +6,36 @@
             <p>Ceritakan lokasi, anggaran, dan kebutuhan properti Anda.</p>
         </div>
     </section>
-    <section class="container section editorial-grid">
-        <div>
-            <h2>Kami siap mendampingi.</h2>
-            <p>Pilih konsultan melalui direktori agent untuk menghubungi melalui email, telepon,
-                atau WhatsApp yang tersedia pada profilnya.</p><x-button :href="route('agents.index')">Hubungi
-                Agent ↗</x-button>
-            <p class="demo-note">Alamat kantor dan kontak resmi cabang belum diisi. Lengkapi data
-                terverifikasi sebelum website dipublikasikan.</p>
+    <section class="container section">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">KANTOR KAMI</p>
+                <h2>Temui kami di dua lokasi.</h2>
+            </div>
+            <x-button :href="route('agents.index')">Hubungi Agent ↗</x-button>
         </div>
-        <div class="contact-panel">
-            <p class="eyebrow">WILAYAH LAYANAN</p>
-            <h2>Surabaya<br>& sekitarnya.</h2>
-            <p>Citraland · Pakuwon Indah · Graha Family · Darmo · Mulyosari · Rungkut · Wiyung ·
-                Sukolilo</p>
+        <div class="editorial-grid">
+            <article class="panel form-stack">
+                <h3>GadingPro Surabaya</h3>
+                <p>Galaxy Bumi Permai, Blok H5, Araya Tahap 1 No. 5, Surabaya.</p>
+                <a
+                    class="button button-primary"
+                    href="https://www.google.com/maps/search/?api=1&amp;query=GadingPro+Surabaya+Galaxy+Bumi+Permai"
+                    target="_blank"
+                    rel="noopener"
+                >Petunjuk arah ↗</a>
+            </article>
+            <article class="panel form-stack">
+                <h3>GadingPro Surabaya Barat</h3>
+                <p>Ruko London AA6 No. 21, Wisata Bukit Mas 1, Surabaya.</p>
+                <p>Telepon: <a href="tel:+6289508166577">0895-0816-6577</a></p>
+                <a
+                    class="button button-primary"
+                    href="https://www.google.com/maps/search/?api=1&amp;query=GadingPro+Surabaya+Barat+Ruko+London+AA6+No+21"
+                    target="_blank"
+                    rel="noopener"
+                >Petunjuk arah ↗</a>
+            </article>
         </div>
     </section>
 </x-layout>

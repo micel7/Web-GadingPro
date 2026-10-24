@@ -5,7 +5,7 @@
     <div class="section-heading">
         <div>
             <p class="eyebrow">PORTOFOLIO PROPERTI</p>
-            <h1>{{ auth()->user()->role === 'admin' ? 'Persetujuan listing.' : (request('scope') === 'mine' ? 'Listing saya.' : 'Semua listing GadingPro.') }}
+            <h1>{{ auth()->user()->role === 'admin' ? 'Listing agent.' : (request('scope') === 'draft' ? 'Draft listing saya.' : (request('scope') === 'mine' ? 'Listing saya.' : 'Semua listing GadingPro.')) }}
             </h1>
         </div>
         @if (auth()->user()->role === 'agent')
@@ -15,12 +15,22 @@
     @if (auth()->user()->role === 'agent')
         <div class="listing-scope-tabs"><a
                 href="{{ route('agent.properties.index', request()->except(['scope', 'page'])) }}"
-                class="{{ request('scope') !== 'mine' ? 'active' : '' }}"
+                class="{{ !in_array(request('scope'), ['mine', 'draft'], true) ? 'active' : '' }}"
             >Semua listing</a><a
                 href="{{ route('agent.properties.index', array_merge(request()->except('page'), ['scope' => 'mine'])) }}"
                 class="{{ request('scope') === 'mine' ? 'active' : '' }}"
-            >My Listing</a></div>
-        <x-device-listing-drafts />
+            >My Listing</a>
+            <a
+                href="{{ route('agent.properties.index', ['scope' => 'draft']) }}"
+                class="{{ request('scope') === 'draft' ? 'active' : '' }}"
+            >Draft</a>
+        </div>
+        @if (request('scope') === 'draft')
+            <x-device-listing-drafts show-empty />
+            <h2>Draft tersimpan di server</h2>
+            <p class="muted">Listing berstatus Draft milik Anda. Klik Edit untuk melanjutkan dan
+                mengubah statusnya.</p>
+        @endif
     @endif
     <section
         class="managed-search-layout"

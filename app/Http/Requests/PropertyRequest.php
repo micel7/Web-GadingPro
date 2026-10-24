@@ -61,7 +61,7 @@ class PropertyRequest extends FormRequest
         return [
             'submission_id' => ['nullable', 'uuid'],
             'agent_id' => [
-                Rule::requiredIf($this->user()->role === 'admin' && !$this->route('property')),
+                Rule::requiredIf($this->user()->role === 'admin' && ! $this->route('property')),
                 'nullable',
                 'integer',
                 Rule::exists('users', 'id')->where('role', 'agent'),
@@ -145,22 +145,22 @@ class PropertyRequest extends FormRequest
                     }
                 },
             ],
-            'recommendation_category' => ['required', Rule::in(Property::RECOMMENDATIONS)],
+            'recommendation_category' => ['nullable', Rule::in(Property::RECOMMENDATIONS)],
             'land_dimensions' => ['required', 'string', 'max:100'],
             'facing' => ['required', Rule::in(Property::FACINGS)],
             'surroundings' => ['nullable', Rule::in(Property::SURROUNDINGS)],
             'is_featured' => ['sometimes', 'boolean'],
             'facilities' => ['array'],
             'facilities.*' => ['integer', 'exists:facilities,id'],
-            'photo_order' => ['sometimes', 'array', 'max:' . config('property_images.max_photos')],
+            'photo_order' => ['sometimes', 'array', 'max:'.config('property_images.max_photos')],
             'photo_order.*' => ['string', 'regex:/^(existing|new):[0-9]+$/', 'distinct'],
-            'images' => ['array', 'max:' . config('property_images.max_photos')],
+            'images' => ['array', 'max:'.config('property_images.max_photos')],
             'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'cover_index' => [
                 'nullable',
                 'integer',
                 'min:0',
-                'max:' . (config('property_images.max_photos') - 1),
+                'max:'.(config('property_images.max_photos') - 1),
             ],
             'cover_image_id' => [
                 'nullable',

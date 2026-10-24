@@ -73,7 +73,7 @@
                         aria-hidden="true"
                     >
                         <path d="M4 6h12M4 12h8M4 18h12m3-9v6m-3-3h6" />
-                    </svg></span>{{ auth()->user()->role === 'agent' ? 'My Listing' : 'Persetujuan' }}</a>
+                    </svg></span>{{ auth()->user()->role === 'agent' ? 'My Listing' : 'Listing agent' }}</a>
         @endif
         <a href="{{ auth()->check() ? route('profile.edit') : route('login') }}"><span
                 class="tile-icon amber"

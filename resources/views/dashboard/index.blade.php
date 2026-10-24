@@ -27,7 +27,15 @@
             <x-workspace-shortcuts />
         @endif
         @if (auth()->user()->role === 'agent')
-            <div class="desktop-agent-dashboard"><x-device-listing-drafts /></div>
+            <section
+                class="panel shared-search-filter"
+                aria-label="Cari dan filter listing"
+            >
+                <x-filter
+                    :action="route('agent.properties.index')"
+                    managed
+                />
+            </section>
         @endif
         <div class="dashboard-stats">
             @foreach ($stats as $label => $value)

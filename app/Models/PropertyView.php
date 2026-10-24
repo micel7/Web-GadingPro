@@ -12,7 +12,13 @@ class PropertyView extends Model
 
     protected function casts(): array
     {
-        return ['viewed_at' => 'datetime'];
+        return ['viewed_at' => 'datetime', 'agent_read_at' => 'datetime'];
+    }
+
+    public function scopeForAgent($query, int $agentId)
+    {
+        return $query->whereHas('property', fn ($property) => $property->where('agent_id', $agentId))
+            ->whereHas('customer', fn ($customer) => $customer->where('role', 'customer'));
     }
 
     public function property()

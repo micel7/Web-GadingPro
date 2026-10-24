@@ -9,7 +9,7 @@
                 <th>Harga</th>
                 <th>Status</th>
                 <th>Tanggal</th>
-                <th>{{ auth()->user()->role === 'admin' ? 'View / Persetujuan' : 'Aksi' }}</th>
+                <th>{{ auth()->user()->role === 'admin' ? 'View / Detail' : 'Aksi' }}</th>
             </tr>
         </thead>
         <tbody>
@@ -28,7 +28,7 @@
                             {{ $property->transaction_label }}</small></td>
                     <td data-label="Harga" class="listing-price">{{ $property->price_label }}</td>
                     <td data-label="Status" class="listing-status"><x-badge
-                            :tone="$property->status === 'active' ? 'orange' : 'default'">{{ $property->status_label }}</x-badge><small>{{ ['pending' => 'Menunggu persetujuan', 'approved' => 'Disetujui', 'rejected' => 'Ditolak'][$property->approval_status] }}</small>
+                            :tone="$property->status === 'active' ? 'orange' : 'default'">{{ $property->status_label }}</x-badge>
                         @if ($property->approval_note)
                             <small>{{ $property->approval_note }}</small>
                         @else
@@ -39,7 +39,7 @@
                         @endif
                     </td>
                     <td data-label="Tanggal">{{ $property->created_at->format('d/m/Y') }}</td>
-                    <td class="listing-review" data-label="{{ auth()->user()->role === 'admin' ? 'View / Persetujuan' : 'Aksi' }}">
+                    <td class="listing-review" data-label="{{ auth()->user()->role === 'admin' ? 'View / Detail' : 'Aksi' }}">
                         @if (auth()->user()->role === 'admin')
                             <a
                                 class="orange"
@@ -47,26 +47,7 @@
                             >{{ $property->views_count ?? 0 }} view ↗</a><br><a
                                 href="{{ route('admin.properties.preview', $property) }}"
                             >Tinjau listing ↗</a>
-                            <form
-                                method="POST"
-                                action="{{ route('admin.properties.review', $property) }}"
-                                class="form-stack"
-                            >@csrf<input
-                                    name="approval_note"
-                                    aria-label="Catatan review {{ $property->listing_code }}"
-                                    placeholder="Catatan review"
-                                    maxlength="2000"
-                                >
-                                <div class="table-actions"><button
-                                        name="approval_status"
-                                        value="approved"
-                                        class="orange"
-                                    >Setujui</button><button
-                                        name="approval_status"
-                                        value="rejected"
-                                        class="danger"
-                                    >Tolak</button></div>
-                            </form>
+
                         @elseif(auth()->user()->can('update', $property))
                             <div class="table-actions"><a
                                     class="orange"

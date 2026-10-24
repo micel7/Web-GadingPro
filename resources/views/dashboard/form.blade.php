@@ -133,15 +133,14 @@
                     />
                 </div>
                 <x-select
-                    required
                     name="recommendation_category"
-                    label="Kategori rekomendasi khusus"
+                    label="Kategori rekomendasi khusus (opsional)"
                     :options="array_combine(
                         \App\Models\Property::RECOMMENDATIONS,
                         \App\Models\Property::RECOMMENDATIONS,
                     )"
                     :value="$property->recommendation_category"
-                    placeholder="Pilih rekomendasi khusus"
+                    placeholder="Tanpa rekomendasi khusus"
                 />
             </section>
 

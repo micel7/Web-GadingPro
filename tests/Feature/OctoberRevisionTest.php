@@ -10,21 +10,23 @@ class OctoberRevisionTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_only_surroundings_is_optional_and_last_photo_cannot_be_removed(): void
+    public function test_main_fields_are_required_and_last_photo_cannot_be_removed(): void
     {
         $property = Property::factory()->create();
         $photo = $property->images()->create(['path' => 'seed/photo.png']);
         $data = $property->toArray();
         $this->actingAs($property->agent);
-        foreach (['market_category', 'recommendation_category', 'land_dimensions', 'facing', 'certificate', 'title', 'price', 'address', 'description'] as $field) {
+        foreach (['market_category', 'land_dimensions', 'facing', 'certificate', 'title', 'price', 'address', 'description'] as $field) {
             $invalid = $data;
             unset($invalid[$field]);
             $this->put('/agent/properties/'.$property->slug, $invalid)->assertSessionHasErrors($field);
         }
         $data['surroundings'] = null;
+        $data['recommendation_category'] = null;
         $data['certificate'] = 'PPJB';
         $this->put('/agent/properties/'.$property->slug, $data)->assertSessionHasNoErrors();
         $this->assertSame('PPJB', $property->fresh()->certificate);
+        $this->assertNull($property->fresh()->recommendation_category);
         $data['remove_images'] = [$photo->id];
         $this->put('/agent/properties/'.$property->slug, $data)->assertSessionHasErrors('images');
         $this->assertSame(1, $property->images()->count());

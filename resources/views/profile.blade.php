@@ -6,6 +6,15 @@
         class="profile-page {{ in_array(auth()->user()->role, ['agent', 'admin'], true) ? '' : 'container section' }}"
         x-data="{ editing: false, passwordEditing: false, preview: null }"
     >
+        <input
+            x-ref="photoInput"
+            type="file"
+            name="photo"
+            form="profile-edit"
+            accept="image/jpeg,image/png,image/webp"
+            hidden
+            @change="if(preview) URL.revokeObjectURL(preview); preview=$event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null"
+        >
         <div class="profile-summary">
             <div class="profile-photo-wrap"><img
                     :src="preview || @js(auth()->user()->photo_url)"
@@ -25,6 +34,19 @@
                     {{ auth()->user()->joined_at?->format('d/m/Y') ?? 'Belum diisi admin' }}</small>
             @endif
         </div>
+        <p
+            class="muted"
+            x-show="preview"
+            x-cloak
+        >
+            Foto baru dipilih. Klik Simpan profil untuk menyimpan perubahan.
+        </p>
+        @error('photo')
+            <p
+                class="orange"
+                role="alert"
+            >{{ $message }}</p>
+        @enderror
         <section class="profile-settings-card">
             <h2>Akun</h2><button
                 type="button"
@@ -74,13 +96,7 @@
                     >{{ old('bio', auth()->user()->bio) }}</textarea>
                 </label>
             @endif
-            <label class="field"><span>Foto profil (maks. 2 MB)</span><input
-                    x-ref="photoInput"
-                    type="file"
-                    name="photo"
-                    accept="image/jpeg,image/png,image/webp"
-                    @change="if(preview) URL.revokeObjectURL(preview); preview=$event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null"
-                ></label><x-button>Simpan profil</x-button>
+            <x-button>Simpan profil</x-button>
         </form>
         <section class="profile-settings-card">
             <h2>Tentang</h2><a

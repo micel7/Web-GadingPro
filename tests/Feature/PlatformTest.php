@@ -68,7 +68,6 @@ class PlatformTest extends TestCase
         foreach (
             [
                 '/',
-                '/properties',
                 '/agents',
                 '/about',
                 '/contact',
@@ -79,6 +78,7 @@ class PlatformTest extends TestCase
         ) {
             $this->get($url)->assertOk();
         }
+        $this->get('/properties')->assertRedirect('/login');
         $this->actingAs(User::where('role', 'customer')->first())
             ->get('/properties/'.Property::where('status', 'active')->first()->slug)
             ->assertOk();
@@ -214,6 +214,7 @@ class PlatformTest extends TestCase
 
     public function test_filters_sorting_and_pagination_keep_query(): void
     {
+        $this->actingAs(User::factory()->create());
         Property::factory()
             ->count(12)
             ->create(['area' => 'Darmo', 'price' => 2000000000]);

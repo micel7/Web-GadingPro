@@ -1,8 +1,9 @@
+@props(['showEmpty' => false])
 <section
     class="panel device-listing-drafts"
     x-data="deviceListingDrafts(@js((string) auth()->id()))"
     @listing-draft-saved.window="refresh()"
-    x-show="records.length > 0 || error"
+    x-show="records.length > 0 || error || @js($showEmpty)"
     x-cloak
 >
     <h2>Draft perangkat ini</h2>
@@ -13,6 +14,15 @@
         role="status"
         x-text="error"
     ></p>
+    @if ($showEmpty)
+        <p
+            class="muted"
+            x-show="records.length === 0 && !error"
+            x-cloak
+        >
+            Tidak ada draft yang tersimpan di perangkat ini.
+        </p>
+    @endif
     <div class="device-draft-list">
         <template
             x-for="draft in records"

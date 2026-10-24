@@ -4124,3 +4124,215 @@ body {
         align-items: stretch;
     }
 }
+
+/* Keep dashboard listing text equally readable on desktop and mobile. */
+.responsive-listing-table th,
+.responsive-listing-table td,
+.responsive-listing-table td small,
+.responsive-listing-table .table-property strong,
+.responsive-listing-table .table-property small,
+.responsive-listing-table .badge,
+.responsive-listing-table a,
+.responsive-listing-table button,
+.responsive-listing-table input,
+.responsive-listing-table td[data-label]::before {
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.responsive-listing-table .table-property img {
+    flex: 0 0 64px;
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+}
+
+/* One consistent filter form on the home page and agent dashboard. */
+.shared-search-filter {
+    color: #112f50;
+    text-align: left;
+}
+.shared-search-filter .filter-form {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: start;
+    gap: 20px;
+}
+.shared-search-filter .filter-form > .field {
+    grid-column: span 4;
+}
+.shared-search-filter .section-heading,
+.shared-search-filter .filter-form > .button,
+.shared-search-filter .filter-form > .two-columns {
+    grid-column: 1 / -1;
+}
+.shared-search-filter .section-heading {
+    margin: 0;
+    align-items: center;
+}
+.shared-search-filter .section-heading h3 {
+    color: #112f50;
+    font-size: 22px;
+}
+.shared-search-filter .field > span,
+.shared-search-filter .filter-subtitle {
+    color: #344e68;
+    font-size: 14px;
+    line-height: 1.5;
+    letter-spacing: normal;
+}
+.shared-search-filter .field input,
+.shared-search-filter .field select {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 11px 12px;
+    font-size: 16px;
+    color: #112f50;
+    background: #fff;
+}
+.shared-search-filter .filter-form > .two-columns {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+.filter-range-group {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.filter-range-group .filter-subtitle {
+    margin: 0;
+}
+.shared-search-filter .filter-range-group {
+    grid-column: span 6;
+}
+.shared-search-filter .filter-range-group .two-columns {
+    gap: 16px;
+}
+.stats-strip > a {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    color: inherit;
+}
+.stats-strip > a:focus-visible {
+    outline: 2px solid #f47a24;
+    outline-offset: 6px;
+}
+@media (max-width: 767px) {
+    .shared-search-filter .filter-form {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+    .shared-search-filter .filter-form > .field,
+    .shared-search-filter .filter-range-group {
+        grid-column: 1 / -1;
+    }
+    .shared-search-filter .filter-form > .two-columns {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .stats-strip > a {
+        flex-direction: column;
+        gap: 4px;
+    }
+}
+
+/* Mobile search opens the full filter in a native modal drawer. */
+.mobile-filter-search {
+    display: none;
+}
+.mobile-filter-dialog {
+    color: #112f50;
+    background: #fff;
+    border: 0;
+    border-radius: 20px 0 0 20px;
+    padding: 20px;
+    margin: 0 0 0 auto;
+    width: min(92vw, 420px);
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.mobile-filter-dialog::backdrop {
+    background: rgb(8 25 44 / 55%);
+}
+.mobile-filter-dialog-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.mobile-filter-dialog-heading h2 {
+    font-size: 22px;
+    color: #112f50;
+}
+.mobile-filter-dialog-heading > button {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid #e3e9ed;
+    background: #fff;
+    color: #112f50;
+    cursor: pointer;
+}
+.mobile-filter-dialog .field > span,
+.mobile-filter-dialog .filter-subtitle {
+    font-size: 14px;
+    color: #344e68;
+}
+.mobile-filter-dialog .field input,
+.mobile-filter-dialog .field select {
+    min-width: 0;
+    font-size: 16px;
+    color: #112f50;
+    background: #fff;
+}
+@media (max-width: 767px) {
+    .desktop-search-filter {
+        display: none;
+    }
+    .mobile-filter-search {
+        display: block;
+        width: 100%;
+        margin-bottom: 20px;
+    }
+    .compact-property-search {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #fff;
+        border: 1px solid #e3e9ed;
+        border-radius: 16px;
+        padding: 6px;
+    }
+    .compact-property-search > input[type="search"] {
+        min-width: 0;
+        flex: 1;
+        width: 100%;
+        border: 0;
+        padding: 12px;
+        font-size: 16px;
+        color: #112f50;
+        background: transparent;
+    }
+    .compact-property-search > button {
+        display: grid;
+        place-items: center;
+        flex: 0 0 46px;
+        width: 46px;
+        height: 46px;
+        border: 0;
+        border-radius: 12px;
+        background: #f47a24;
+        color: #fff;
+        cursor: pointer;
+    }
+    .compact-property-search > button svg {
+        width: 23px;
+        height: 23px;
+    }
+}

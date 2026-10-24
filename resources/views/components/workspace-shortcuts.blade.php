@@ -2,7 +2,7 @@
     $admin = auth()->user()->role === 'admin';
     $shortcuts = $admin
         ? [
-            ['admin.properties.index', [], 'review', 'blue', 'Persetujuan listing'],
+            ['admin.properties.index', [], 'review', 'blue', 'Listing agent'],
             ['admin.revenues.index', [], 'revenue', 'orange', 'Omzet agent'],
             ['admin.agents', [], 'team', 'purple', 'Kelola agent'],
             ['admin.customers', [], 'profile', 'green', 'Pengguna'],
@@ -11,6 +11,13 @@
             ['install.help', [], 'install', 'green', 'Pasang aplikasi'],
         ]
         : [
+            [
+                'agent.leads.index',
+                [],
+                'team',
+                'purple',
+                'Leads' . ($unreadLeads ? ' (' . $unreadLeads . ')' : ''),
+            ],
             ['agent.properties.create', [], 'add', 'orange', 'Tambah listing'],
             ['agent.properties.index', ['scope' => 'mine'], 'listing', 'blue', 'My Listing'],
             ['agents.index', [], 'team', 'blue', 'Agent GadingPro'],

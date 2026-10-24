@@ -65,6 +65,7 @@ class ListingRequirementsTest extends TestCase
 
     public function test_sell_and_rent_pages_keep_fixed_transaction_filters(): void
     {
+        $this->actingAs(User::factory()->create());
         Property::factory()->create([
             'title' => 'Sell exclusive listing',
             'transaction_type' => 'sell',
@@ -87,7 +88,7 @@ class ListingRequirementsTest extends TestCase
             ->assertSee('Listing Sewa');
     }
 
-    public function test_agent_changes_need_reapproval_and_keep_existing_facilities(): void
+    public function test_agent_changes_publish_without_reapproval_and_keep_existing_facilities(): void
     {
         $p = Property::factory()->create();
         $p->images()->create(['path' => 'seed/photo.png']);
@@ -102,13 +103,13 @@ class ListingRequirementsTest extends TestCase
         $this->actingAs($p->agent)
             ->put('/agent/properties/'.$p->slug, $data)
             ->assertRedirect();
-        $this->assertSame('pending', $p->fresh()->approval_status);
+        $this->assertSame('approved', $p->fresh()->approval_status);
         $this->assertSame('10 x 20 m', $p->fresh()->land_dimensions);
         $this->assertDatabaseHas('property_facilities', [
             'property_id' => $p->id,
             'facility_id' => $facility->id,
         ]);
-        $this->get('/properties/'.$p->slug)->assertNotFound();
+        $this->get('/properties/'.$p->slug)->assertOk();
         $this->get('/agent/properties/'.$p->slug.'/edit')
             ->assertOk()
             ->assertDontSee('name="facilities[]"', false);

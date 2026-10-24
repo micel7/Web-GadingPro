@@ -19,15 +19,15 @@
     <title>{{ $title }} · GadingPro Surabaya</title>
     <link
         rel="manifest"
-        href="{{ asset('manifest.webmanifest') . '?v=1792037753115' }}"
+        href="{{ asset('manifest.webmanifest') . '?v=20261019-final' }}"
     >
     <link
         rel="apple-touch-icon"
-        href="{{ asset('images/icon.png') . '?v=1792037753115' }}"
+        href="{{ asset('images/pwa-icon-192-20261019.png') }}"
     >
     <link
         rel="icon"
-        href="{{ asset('images/icon.png') . '?v=1792037753115' }}"
+        href="{{ asset('images/pwa-icon-192-20261019.png') }}"
     >@vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 

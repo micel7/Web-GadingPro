@@ -22,6 +22,7 @@ class ListingSubmissionTest extends TestCase
         $data = Property::factory()
             ->make(['agent_id' => $agent->id])
             ->toArray();
+        $data['recommendation_category'] = null;
         $data['submission_id'] = (string) Str::uuid();
         $data['images'] = [UploadedFile::fake()->image('house.jpg', 40, 30)];
         $this->actingAs($agent);
@@ -32,6 +33,8 @@ class ListingSubmissionTest extends TestCase
             ->assertOk()
             ->assertJsonPath('saved', true);
         $this->assertSame($first->json('property_id'), $second->json('property_id'));
+        $this->assertSame('approved', Property::first()->approval_status);
+        $this->get('/properties/' . Property::first()->slug)->assertOk();
         $this->assertDatabaseCount('properties', 1);
         $this->assertDatabaseCount('property_images', 1);
         $this->assertDatabaseCount('listing_submissions', 1);
@@ -50,7 +53,7 @@ class ListingSubmissionTest extends TestCase
         $data['photo_order'] = ['new:0'];
         $this->actingAs($property->agent);
         for ($i = 0; $i < 2; $i++) {
-            $this->post('/agent/properties/' . $property->slug, $data + ['_method' => 'PUT'], [
+            $this->post('/agent/properties/'.$property->slug, $data + ['_method' => 'PUT'], [
                 'Accept' => 'application/json',
             ])
                 ->assertOk()

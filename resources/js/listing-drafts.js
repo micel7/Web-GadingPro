@@ -51,6 +51,15 @@ function identifier() {
         .join('');
 }
 
+export function hasDraftContent(record) {
+    if (record.meaningful === true) return true;
+    if (record.meaningful === false) return false;
+    if (record.gallery?.photos?.length) return true;
+    return ['title', 'description', 'price', 'address', 'market_category', 'recommendation_category', 'land_dimensions', 'facing'].some(
+        (name) => (record.fields?.[name] || []).some((value) => String(value).trim() !== ''),
+    );
+}
+
 export function listingDraftForm(config) {
     return {
         form: null,
@@ -58,6 +67,7 @@ export function listingDraftForm(config) {
         key: '',
         submissionId: '',
         gallerySnapshot: null,
+        initialFields: null,
         recovery: null,
         recoveryVisible: false,
         notice: '',
@@ -84,9 +94,10 @@ export function listingDraftForm(config) {
             this.key = String(config.account) + ':' + id;
             this.submissionId = identifier();
             this.form.elements.namedItem('submission_id').value = this.submissionId;
+            this.initialFields = this.record().fields;
             try {
                 this.recovery = await drafts.get(this.key);
-                if (this.recovery) {
+                if (this.recovery && hasDraftContent(this.recovery)) {
                     this.recoveryVisible = true;
                     this.notice =
                         'Ada draft perangkat yang belum dikonfirmasi tersimpan di server. Pulihkan untuk melanjutkan.';
@@ -138,6 +149,10 @@ export function listingDraftForm(config) {
                 title: fields.title?.[0] || 'Listing belum diberi judul',
                 updatedAt: Date.now(),
                 fields,
+                meaningful: Boolean(this.gallerySnapshot?.photos?.length) || Object.entries(fields).some(
+                    ([name, values]) => JSON.stringify(values) !== JSON.stringify(this.initialFields?.[name] || [])
+                        && values.some((value) => String(value).trim() !== ''),
+                ),
                 gallery: this.gallerySnapshot
                     ? {
                           photos: this.gallerySnapshot.photos.map((photo) => ({
@@ -154,10 +169,17 @@ export function listingDraftForm(config) {
                 return false;
             clearTimeout(this.saveTimer);
             const record = this.record();
-            this.saveChain = this.saveChain.catch(() => {}).then(() => drafts.put(record));
+            this.saveChain = this.saveChain.catch(() => {}).then(() =>
+                hasDraftContent(record) ? drafts.put(record) : drafts.remove(this.key),
+            );
             try {
                 await this.saveChain;
                 this.storageWarning = '';
+                if (!hasDraftContent(record)) {
+                    this.notice = explicit ? 'Form masih kosong. Isi data listing untuk menyimpan draft.' : '';
+                    window.dispatchEvent(new CustomEvent('listing-draft-saved'));
+                    return false;
+                }
                 if (explicit || !this.submitting)
                     this.notice =
                         'Draft teks dan foto tersimpan di perangkat ini. Belum dikirim ke server.';
@@ -291,7 +313,7 @@ export function deviceListingDrafts(account) {
         },
         async refresh() {
             try {
-                this.records = (await drafts.forAccount(String(account))).sort(
+                this.records = (await drafts.forAccount(String(account))).filter(hasDraftContent).sort(
                     (a, b) => b.updatedAt - a.updatedAt,
                 );
             } catch {

@@ -21,10 +21,10 @@ class PropertySearch
             'furnishing' => ['nullable', Rule::in(Property::FURNISHINGS)],
             'status' => [
                 'nullable',
-                Rule::in($managed ? array_keys(Property::STATUSES) : ['active', 'sold', 'rented']),
+                Rule::in($managed ? array_keys(Property::STATUSES) : ['active', 'sold', 'rented', 'completed']),
             ],
             'sort' => ['nullable', Rule::in(['latest', 'price_asc', 'price_desc'])],
-            'scope' => 'nullable|in:all,mine',
+            'scope' => 'nullable|in:all,mine,draft',
         ];
         foreach (
             [
@@ -53,20 +53,29 @@ class PropertySearch
             ] as $field
         ) {
             if ($request->filled($field)) {
-                $query->where($field, $request->input($field));
+                if ($field === 'status' && $request->input($field) === 'completed') {
+                    $query->whereIn('status', ['sold', 'rented']);
+                } else {
+                    $query->where($field, $request->input($field));
+                }
             }
         }
         if (! $managed && ! $request->filled('status')) {
             $query->where('status', 'active');
         }
         if ($request->filled('keyword')) {
-            $word = '%'.$request->input('keyword').'%';
-            $query->where(
-                fn ($q) => $q
-                    ->where('title', 'like', $word)
-                    ->orWhere('listing_code', 'like', $word)
-                    ->orWhere('description', 'like', $word),
-            );
+            $keyword = trim($request->input('keyword'));
+            if (preg_match('/^(?:GPSBY-)?([0-9]+)$/i', $keyword, $matches)) {
+                $number = ltrim($matches[1], '0') ?: '0';
+                $query->where('listing_code', 'GPSBY-'.str_pad($number, 6, '0', STR_PAD_LEFT));
+            } else {
+                $word = '%'.$keyword.'%';
+                $query->where(function ($listing) use ($word) {
+                    foreach (['title', 'listing_code', 'property_type', 'area', 'city', 'province', 'certificate', 'furnishing', 'facing'] as $field) {
+                        $listing->orWhere($field, 'like', $word);
+                    }
+                });
+            }
         }
         if ($request->filled('location')) {
             $location = '%'.$request->input('location').'%';

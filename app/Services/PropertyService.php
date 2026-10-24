@@ -100,7 +100,7 @@ class PropertyService
                         ? $property->published_at ?? now()
                         : $property->published_at;
                 $property->fill($data);
-                $property->approval_status = 'pending';
+                $property->approval_status = 'approved';
                 $property->approval_note = null;
                 $property->reviewed_at = null;
                 if ($new) {

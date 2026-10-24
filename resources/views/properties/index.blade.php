@@ -103,7 +103,7 @@
                             title="Belum menemukan yang cocok?"
                             description="Kurangi filter atau coba kawasan lainnya."
                         ><x-button
-                                :href="route('properties.index')"
+                                :href="url()->current()"
                                 variant="outline"
                             >Reset pencarian</x-button></x-empty-state>
                     @endforelse

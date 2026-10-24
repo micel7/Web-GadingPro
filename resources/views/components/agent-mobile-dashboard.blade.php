@@ -13,15 +13,10 @@
     <div class="mobile-platform-heading">
         <h2>Temukan peluang properti.</h2><strong>GadingPro Surabaya</strong>
     </div>
-    <form
-        class="mobile-dashboard-search"
-        method="GET"
-        action="{{ route('agent.properties.index') }}"
-    ><x-icon name="search" /><input
-            name="keyword"
-            aria-label="Cari semua listing"
-            placeholder="Cari properti..."
-        /><button aria-label="Cari">→</button></form>
+    <x-mobile-filter-search
+        :action="route('agent.properties.index')"
+        managed
+    />
     <section class="mobile-profile-prompt">
         <div>
             <h3>Profil profesional Anda</h3>

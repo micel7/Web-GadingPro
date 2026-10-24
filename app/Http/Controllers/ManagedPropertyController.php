@@ -17,7 +17,9 @@ class ManagedPropertyController extends Controller
     {
         $query = Property::with(['images', 'agent'])->withCount('views');
         if ($r->user()->role === 'agent') {
-            if ($r->input('scope') === 'mine') {
+            if ($r->input('scope') === 'draft') {
+                $query->where('agent_id', $r->user()->id)->where('status', 'draft');
+            } elseif ($r->input('scope') === 'mine') {
                 $query->where('agent_id', $r->user()->id);
             } else {
                 $query->where(
@@ -42,7 +44,7 @@ class ManagedPropertyController extends Controller
             'property' => new Property([
                 'city' => 'Surabaya',
                 'province' => 'Jawa Timur',
-                'status' => 'draft',
+                'status' => 'active',
                 'floors' => 2,
                 'electricity' => 2200,
                 'transaction_type' => 'sell',

@@ -49,14 +49,16 @@
         <div class="container search-container"><x-search-bar /></div>
     </section>
     <section class="container stats-strip">
-        <div><strong data-count="{{ $activeCount }}">{{ $activeCount }}</strong><span>Listing
-                aktif</span></div>
-        <div><strong data-count="{{ $agentCount }}">{{ $agentCount }}</strong><span>Agent
-                profesional</span></div>
-        <div><strong data-count="{{ $completedCount }}">{{ $completedCount }}</strong><span>Terjual
-                & tersewa</span></div>
-        <p>Berbasis di Surabaya.<br><strong>Berfokus pada kebutuhan Anda.</strong><small>Statistik
-                data demo</small></p>
+        <a href="{{ route('properties.index', ['status' => 'active']) }}"><strong
+                data-count="{{ $activeCount }}"
+            >{{ $activeCount }}</strong><span>Listing aktif</span></a>
+        <a href="{{ route('properties.index') }}"><strong
+                data-count="{{ $agentCount }}">{{ $agentCount }}</strong><span>Agent
+                profesional</span></a>
+        <a href="{{ route('properties.index', ['status' => 'completed']) }}"><strong
+                data-count="{{ $completedCount }}"
+            >{{ $completedCount }}</strong><span>Terjual &amp; tersewa</span></a>
+        <p>Berbasis di Surabaya.<br><strong>Berfokus pada kebutuhan Anda.</strong></p>
     </section>
     <section class="section container">
         <div class="section-heading">

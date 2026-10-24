@@ -6,6 +6,7 @@ use App\Http\Controllers\AgentController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\LeadController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\ManagedPropertyController;
 use App\Http\Controllers\ProfileController;
@@ -20,9 +21,9 @@ Route::get('/projects/{project:slug}', [ProjectController::class, 'show'])->midd
 Route::get('/', [PublicPropertyController::class, 'home'])->name('home');
 Route::view('/mobile/install', 'mobile.install')->name('install.help');
 Route::view('/mobile/menu', 'mobile.menu')->name('mobile.menu');
-Route::get('/listing-jual', [PublicPropertyController::class, 'sell'])->name('properties.sell');
-Route::get('/listing-sewa', [PublicPropertyController::class, 'rent'])->name('properties.rent');
-Route::get('/properties', [PublicPropertyController::class, 'index'])->name('properties.index');
+Route::get('/listing-jual', [PublicPropertyController::class, 'sell'])->middleware('auth')->name('properties.sell');
+Route::get('/listing-sewa', [PublicPropertyController::class, 'rent'])->middleware('auth')->name('properties.rent');
+Route::get('/properties', [PublicPropertyController::class, 'index'])->middleware('auth')->name('properties.index');
 Route::get('/properties/{property:slug}', [PublicPropertyController::class, 'show'])
     ->middleware('auth')
     ->name('properties.show');
@@ -68,6 +69,9 @@ Route::middleware('auth')->group(function () {
             ->group(function () use ($role) {
                 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
                 if ($role === 'agent') {
+                    Route::get('/leads', [LeadController::class, 'index'])->name('leads.index');
+                    Route::post('/leads/read-all', [LeadController::class, 'readAll'])->name('leads.read-all');
+                    Route::post('/leads/{lead}/read', [LeadController::class, 'read'])->name('leads.read');
                     Route::resource('properties', ManagedPropertyController::class)
                         ->except('show')
                         ->scoped(['property' => 'slug']);
