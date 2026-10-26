@@ -53,4 +53,15 @@ class LeadsTest extends TestCase
         $this->assertNull($other->fresh()->agent_read_at);
         $this->get('/agent/dashboard')->assertOk()->assertSee('1 baru');
     }
+    public function test_external_agent_visit_is_visible_to_owner_but_admin_cannot_read_history(): void
+    {
+        $property = Property::factory()->create();
+        $visitor = User::factory()->create(['role' => 'external_agent', 'name' => 'External Visitor Only']);
+        $this->actingAs($visitor)->get('/properties/'.$property->slug)->assertOk();
+        $this->actingAs($property->agent)->get('/agent/leads')->assertOk()->assertSee($visitor->name);
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin)->get('/admin/dashboard')->assertOk()->assertDontSee($visitor->name)->assertDontSee('Aktivitas view customer');
+        $this->get('/admin/properties/'.$property->slug.'/views')->assertForbidden();
+        $this->get('/agent/leads')->assertForbidden();
+    }
 }

@@ -1,11 +1,11 @@
 <x-layout
-    title="Leads customer"
+    title="Leads pengunjung"
     dashboard
 >
     <div class="section-heading">
         <div>
             <p class="eyebrow">INBOX AGENT</p>
-            <h1>Leads customer.</h1>
+            <h1>Leads pengunjung.</h1>
             <p>{{ $unread }} kunjungan belum dibaca</p>
         </div>
         @if ($unread > 0)
@@ -23,7 +23,7 @@
             </form>
         @endif
     </div>
-    <p class="muted">Customer yang login dan membuka detail listing Anda tercatat di sini. Setiap
+    <p class="muted">Pembeli/customer dan agent eksternal yang login dan membuka detail listing Anda tercatat di sini. Setiap
         kunjungan ditampilkan dengan waktunya; kunjungan bukan permintaan untuk dihubungi.</p>
     <div class="listing-scope-tabs">
         <a

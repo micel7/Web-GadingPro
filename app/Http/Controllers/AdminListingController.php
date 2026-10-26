@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Property;
-use App\Models\User;
 use Illuminate\Http\Request;
 
 class AdminListingController extends Controller
@@ -33,30 +32,6 @@ class AdminListingController extends Controller
 
     public function views(Property $property)
     {
-        return view('dashboard.views', [
-            'property' => $property,
-            'customers' => User::whereHas(
-                'listingViews',
-                fn ($q) => $q->where('property_id', $property->id),
-            )
-                ->withCount([
-                    'listingViews as listing_views_count' => fn ($q) => $q->where(
-                        'property_id',
-                        $property->id,
-                    ),
-                ])
-                ->withMax(
-                    [
-                        'listingViews as last_viewed_at' => fn ($q) => $q->where(
-                            'property_id',
-                            $property->id,
-                        ),
-                    ],
-                    'viewed_at',
-                )
-                ->orderByDesc('last_viewed_at')
-                ->paginate(20),
-            'total' => $property->views()->count(),
-        ]);
+        abort(403, 'Riwayat pengunjung hanya tersedia bagi agent pemilik listing.');
     }
 }

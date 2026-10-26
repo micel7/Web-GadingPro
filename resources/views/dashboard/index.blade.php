@@ -54,48 +54,5 @@
                 >Lihat semua ↗</a>
             </div><x-listing-table :properties="$properties" />
         </section>
-        @if (auth()->user()->role === 'admin')
-            <section class="panel">
-                <h2>Aktivitas view customer</h2>
-                <p class="muted">{{ $viewTotal }} view detail listing · Setiap pembukaan detail
-                    oleh
-                    customer dihitung satu view.</p>
-                <div class="table-scroll responsive-activity-table">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Pengguna / Role</th>
-                                <th>Email / telepon</th>
-                                <th>Listing</th>
-                                <th>Waktu dilihat</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($customerViews as $view)
-                                <tr>
-                                    <td data-label="Pengguna / Role">
-                                        {{ $view->customer->name }}<small>{{ $view->customer->role_label }}</small>
-                                    </td>
-                                    <td data-label="Email / telepon">
-                                        {{ $view->customer->email }}<small>{{ $view->customer->phone ?: '—' }}</small>
-                                    </td>
-                                    <td data-label="Listing"><a
-                                            href="{{ route('properties.show', $view->property) }}"
-                                        >{{ $view->property->title }}</a><small>{{ $view->property->listing_code }}</small>
-                                    </td>
-                                    <td data-label="Waktu dilihat">
-                                        {{ $view->viewed_at->timezone('Asia/Jakarta')->format('d/m/Y H:i') }}
-                                        WIB</td>
-                            </tr>@empty<tr>
-                                    <td colspan="4">Belum ada customer yang membuka detail
-                                        listing.
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div><x-pagination :items="$customerViews" />
-            </section>
-        @endif
     </div>
 </x-layout>

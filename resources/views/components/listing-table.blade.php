@@ -9,7 +9,7 @@
                 <th>Harga</th>
                 <th>Status</th>
                 <th>Tanggal</th>
-                <th>{{ auth()->user()->role === 'admin' ? 'View / Detail' : 'Aksi' }}</th>
+                <th>{{ auth()->user()->role === 'admin' ? 'Detail' : 'Aksi' }}</th>
             </tr>
         </thead>
         <tbody>
@@ -39,12 +39,9 @@
                         @endif
                     </td>
                     <td data-label="Tanggal">{{ $property->created_at->format('d/m/Y') }}</td>
-                    <td class="listing-review" data-label="{{ auth()->user()->role === 'admin' ? 'View / Detail' : 'Aksi' }}">
+                    <td class="listing-review" data-label="{{ auth()->user()->role === 'admin' ? 'Detail' : 'Aksi' }}">
                         @if (auth()->user()->role === 'admin')
                             <a
-                                class="orange"
-                                href="{{ route('admin.properties.views', $property) }}"
-                            >{{ $property->views_count ?? 0 }} view ↗</a><br><a
                                 href="{{ route('admin.properties.preview', $property) }}"
                             >Tinjau listing ↗</a>
 

@@ -45,9 +45,7 @@ class ExternalAgentTest extends TestCase
             ->get('/admin/customers')
             ->assertSee('Co Broke Agent')
             ->assertSee('Agent eksternal / Co-broke');
-        $this->get('/admin/properties/'.$p->slug.'/views')
-            ->assertSee('Co Broke Agent')
-            ->assertSee('Agent eksternal / Co-broke');
+        $this->get('/admin/properties/'.$p->slug.'/views')->assertForbidden();
     }
 
     public function test_public_registration_cannot_choose_privileged_account_types(): void

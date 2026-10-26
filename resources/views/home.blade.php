@@ -30,16 +30,15 @@
                 </div>
             </div>
             <div
-                class="hero-visual"
+                class="hero-visual hero-property-photo"
                 data-aos="fade-left"
             ><img
-                    src="{{ asset('images/hero-premium.png') }}"
-                    alt="Visual demo AI hunian modern dengan taman"
-                    width="900"
-                    height="800"
+                    src="{{ asset('images/mansion.jpg') }}"
+                    alt="Rumah mewah dengan taman dan halaman depan"
+                    width="612"
+                    height="408"
                 >
-                <div class="hero-image-caption"><span>01 / 06</span><span>HUNIAN PILIHAN · VISUAL
-                        DEMO AI</span></div>
+                <div class="hero-image-caption"><span>GADINGPRO SURABAYA</span><span>HUNIAN PILIHAN</span></div>
                 <div class="hero-float"><span class="float-icon">⌂</span>
                     <div><strong>Tempat untuk tumbuh.</strong><small>Hunian, investasi, dan masa
                             depan.</small></div>

@@ -32,8 +32,7 @@ class ListingRequirementsTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin']);
         $this->actingAs($admin)
             ->get('/admin/properties/'.$p->slug.'/views')
-            ->assertOk()
-            ->assertSee($u->email);
+            ->assertForbidden();
         $this->get('/properties/'.$p->slug)->assertOk();
         $this->assertDatabaseCount('property_views', 2);
         $this->actingAs($p->agent)

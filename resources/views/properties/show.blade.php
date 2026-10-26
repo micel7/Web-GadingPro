@@ -20,8 +20,10 @@
                 class="gallery-main"
                 @click="modal=true"
             ><img
+                    src="{{ $property->cover_url }}"
                     :src="current"
                     alt="{{ $property->title }}"
+                    decoding="async"
                 ><span>Perbesar galeri ↗</span></button>
             <div class="gallery-thumbnails">
                 @foreach ($property->images as $image)

@@ -18,7 +18,7 @@ class PropertyView extends Model
     public function scopeForAgent($query, int $agentId)
     {
         return $query->whereHas('property', fn ($property) => $property->where('agent_id', $agentId))
-            ->whereHas('customer', fn ($customer) => $customer->where('role', 'customer'));
+            ->whereHas('customer', fn ($customer) => $customer->whereIn('role', ['customer', 'external_agent']));
     }
 
     public function property()
