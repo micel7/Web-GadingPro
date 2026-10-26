@@ -4454,3 +4454,63 @@ body {
         object-fit: contain;
     }
 }
+
+/* Use the same compact search and drawer on desktop and mobile. */
+.mobile-filter-search {
+    display: block;
+    width: 100%;
+    margin-bottom: 24px;
+}
+.compact-property-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    border: 1px solid #e3e9ed;
+    border-radius: 16px;
+    padding: 6px;
+}
+.compact-property-search > input[type="search"] {
+    min-width: 0;
+    flex: 1;
+    width: 100%;
+    border: 0;
+    padding: 12px;
+    font-size: 16px;
+    color: #112f50;
+    background: transparent;
+}
+.compact-property-search > button {
+    display: grid;
+    place-items: center;
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+    border: 0;
+    border-radius: 12px;
+    background: #f47a24;
+    color: #fff;
+    cursor: pointer;
+}
+.compact-property-search > button svg {
+    width: 23px;
+    height: 23px;
+}
+
+.listing-view-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-block: 8px;
+    color: #647587;
+    font-size: 14px;
+    line-height: 1.4;
+}
+.listing-view-count > svg {
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+}
+.detail-heading .listing-view-count {
+    margin-top: 10px;
+}

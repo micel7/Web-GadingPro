@@ -159,7 +159,7 @@ class ListingRequirementsTest extends TestCase
             'joined_at' => '2024-02-10',
         ])->assertRedirect();
         $this->get('/admin/agents')->assertOk()->assertSee('10/02/2024');
-        $this->get('/admin/customers')->assertOk()->assertSee('Agent Join')->assertSee('Agent');
+        $this->get('/admin/customers')->assertOk()->assertDontSee('Agent Join');
     }
 
     public function test_whatsapp_link_has_listing_context(): void

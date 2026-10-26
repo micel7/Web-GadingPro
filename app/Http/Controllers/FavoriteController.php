@@ -15,6 +15,7 @@ class FavoriteController extends Controller
                 ->favorites()
                 ->visible()
                 ->with(['images', 'agent'])
+                ->withCount('views')
                 ->paginate(9),
         ]);
     }

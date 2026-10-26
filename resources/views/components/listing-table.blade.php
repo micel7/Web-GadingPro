@@ -21,14 +21,22 @@
                                 alt=""
                             >
                             <div><strong>{{ $property->title }}</strong><small>{{ $property->agent->name }}
-                                    · {{ $property->area }}</small></div>
+                                    · {{ $property->area }}</small>
+                                <x-listing-view-count :property="$property" />
+                            </div>
                         </div>
                     </td>
-                    <td data-label="Kode / tipe">{{ $property->listing_code }}<small>{{ $property->property_type }} ·
+                    <td data-label="Kode / tipe">
+                        {{ $property->listing_code }}<small>{{ $property->property_type }} ·
                             {{ $property->transaction_label }}</small></td>
-                    <td data-label="Harga" class="listing-price">{{ $property->price_label }}</td>
-                    <td data-label="Status" class="listing-status"><x-badge
-                            :tone="$property->status === 'active' ? 'orange' : 'default'">{{ $property->status_label }}</x-badge>
+                    <td
+                        data-label="Harga"
+                        class="listing-price"
+                    >{{ $property->price_label }}</td>
+                    <td
+                        data-label="Status"
+                        class="listing-status"
+                    ><x-badge :tone="$property->status === 'active' ? 'orange' : 'default'">{{ $property->status_label }}</x-badge>
                         @if ($property->approval_note)
                             <small>{{ $property->approval_note }}</small>
                         @else
@@ -39,12 +47,13 @@
                         @endif
                     </td>
                     <td data-label="Tanggal">{{ $property->created_at->format('d/m/Y') }}</td>
-                    <td class="listing-review" data-label="{{ auth()->user()->role === 'admin' ? 'Detail' : 'Aksi' }}">
+                    <td
+                        class="listing-review"
+                        data-label="{{ auth()->user()->role === 'admin' ? 'Detail' : 'Aksi' }}"
+                    >
                         @if (auth()->user()->role === 'admin')
-                            <a
-                                href="{{ route('admin.properties.preview', $property) }}"
-                            >Tinjau listing ↗</a>
-
+                            <a href="{{ route('admin.properties.preview', $property) }}">Tinjau
+                                listing ↗</a>
                         @elseif(auth()->user()->can('update', $property))
                             <div class="table-actions"><a
                                     class="orange"

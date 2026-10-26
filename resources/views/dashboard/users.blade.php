@@ -3,7 +3,7 @@
     dashboard
 >
     <p class="eyebrow">ADMIN AREA</p>
-    <h1>{{ $kind === 'agent' ? 'Tim agent Anda.' : 'Pengguna terdaftar.' }}</h1>
+    <h1>{{ $kind === 'agent' ? 'Tim agent Anda.' : 'Customer dan agent eksternal.' }}</h1>
     @if ($kind === 'agent')
         <section
             class="panel"
@@ -51,7 +51,9 @@
                     <tr>
                         <th>Nama</th>
                         <th>Role</th>
-                        <th>Bergabung GadingPro</th>
+                        @if ($kind === 'agent')
+                            <th>Bergabung GadingPro</th>
+                        @endif
                         <th>Email</th>
                         <th>Telepon</th>
                         <th>{{ $kind === 'agent' ? 'Listing' : 'Terdaftar' }}</th>
@@ -65,8 +67,9 @@
                         <tr>
                             <td>{{ $user->name }}</td>
                             <td>{{ $user->role_label }}</td>
-                            <td>{{ $user->role === 'agent' ? $user->joined_at?->format('d/m/Y') ?? 'Belum diisi' : '—' }}
-                            </td>
+                            @if ($kind === 'agent')
+                                <td>{{ $user->joined_at?->format('d/m/Y') ?? 'Belum diisi' }}</td>
+                            @endif
                             <td>{{ $user->email }}</td>
                             <td>{{ $user->phone ?? '—' }}</td>
                             <td>{{ $kind === 'agent' ? $user->properties_count : $user->created_at->format('d/m/Y') }}

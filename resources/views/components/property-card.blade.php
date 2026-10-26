@@ -68,6 +68,7 @@
                 <a href="{{ $detailUrl }}">{{ $property->title }}</a>
             </h3>
             <p class="property-price">{{ $property->price_label }}</p>
+            <x-listing-view-count :property="$property" />
             <div class="property-specs">
                 <span>{{ $property->bedrooms }} KT</span>
                 <span>{{ $property->bathrooms }} KM</span>

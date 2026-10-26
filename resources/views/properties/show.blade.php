@@ -8,6 +8,7 @@
                 <p class="eyebrow">{{ $property->listing_code }} · {{ $property->property_type }}</p>
                 <h1>{{ $property->title }}</h1>
                 <p>⌖ {{ $property->address }}</p>
+                <x-listing-view-count :property="$property" />
             </div>
             <div><x-badge tone="orange">{{ $property->transaction_label }}</x-badge>
                 <x-badge>{{ $property->status_label }}</x-badge>

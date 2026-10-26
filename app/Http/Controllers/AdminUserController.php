@@ -20,7 +20,7 @@ class AdminUserController extends Controller
     public function customers()
     {
         return view('dashboard.users', [
-            'users' => User::whereIn('role', ['customer', 'external_agent', 'agent'])->paginate(15),
+            'users' => User::whereIn('role', ['customer', 'external_agent'])->paginate(15),
             'kind' => 'customer',
         ]);
     }

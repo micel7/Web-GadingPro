@@ -13,22 +13,21 @@ class PublicPropertyController extends Controller
     public function home()
     {
         return view('home', [
-            'featured' => Property::with(['images', 'agent'])
+            'featured' => Property::with(['images', 'agent'])->withCount('views')
                 ->where('approval_status', 'approved')
                 ->where('status', 'active')
-                ->withCount('views')
                 ->orderByDesc('views_count')
                 ->latest()
                 ->take(5)
                 ->get(),
-            'special' => Property::with(['images', 'agent'])
+            'special' => Property::with(['images', 'agent'])->withCount('views')
                 ->where('approval_status', 'approved')
                 ->where('status', 'active')
                 ->whereNotNull('recommendation_category')
                 ->latest()
                 ->take(5)
                 ->get(),
-            'completed' => Property::with(['images', 'agent'])
+            'completed' => Property::with(['images', 'agent'])->withCount('views')
                 ->where('approval_status', 'approved')
                 ->whereIn('status', ['sold', 'rented'])
                 ->latest()
@@ -64,7 +63,7 @@ class PublicPropertyController extends Controller
 
     public function index(Request $r)
     {
-        $query = app(PropertySearch::class)->apply($r, Property::with(['images', 'agent'])->visible());
+        $query = app(PropertySearch::class)->apply($r, Property::with(['images', 'agent'])->withCount('views')->visible());
 
         return view('properties.index', ['properties' => $query->paginate(9)->withQueryString()]);
     }
@@ -85,9 +84,11 @@ class PublicPropertyController extends Controller
             ]);
         }
 
+        $property->loadCount('views');
+
         return view('properties.show', [
             'property' => $property,
-            'recommendations' => Property::with(['images', 'agent'])
+            'recommendations' => Property::with(['images', 'agent'])->withCount('views')
                 ->where('approval_status', 'approved')
                 ->where('status', 'active')
                 ->where('id', '!=', $property->id)

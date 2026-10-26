@@ -27,15 +27,7 @@
             <x-workspace-shortcuts />
         @endif
         @if (auth()->user()->role === 'agent')
-            <section
-                class="panel shared-search-filter"
-                aria-label="Cari dan filter listing"
-            >
-                <x-filter
-                    :action="route('agent.properties.index')"
-                    managed
-                />
-            </section>
+            <x-mobile-filter-search :action="route('agent.properties.index')" managed />
         @endif
         <div class="dashboard-stats">
             @foreach ($stats as $label => $value)

@@ -28,6 +28,7 @@ class AgentController extends Controller
             'properties' => $agent
                 ->properties()
                 ->with(['images', 'agent'])
+                ->withCount('views')
                 ->where('approval_status', 'approved')
                 ->where('status', 'active')
                 ->latest()
