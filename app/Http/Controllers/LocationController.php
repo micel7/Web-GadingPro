@@ -26,10 +26,9 @@ class LocationController extends Controller
             ),
         );
         if ($data['kind'] === 'filter') {
-            $listingRows = \App\Models\Property::visible()->select('area', 'city', 'province')->distinct()->get()->toArray();
             $choices = [];
             $keyword = mb_strtolower(trim($data['q']));
-            foreach (array_merge($listingRows, $rows) as $row) {
+            foreach ($rows as $row) {
                 $value = trim($row['area'] ?: ($row['city'] ?: $row['province']));
                 if ($value === '' || mb_stripos($value, $keyword) === false) {
                     continue;

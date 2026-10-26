@@ -18,7 +18,7 @@ class FilterLocationAutocompleteTest extends TestCase
         $names = array_map('mb_strtolower', array_column($response->json(), 'value'));
         $this->assertContains('gubeng', $names);
         $this->assertContains('gunung anyar', $names);
-        $this->assertContains('gunung asri', $names);
+        $this->assertNotContains('gunung asri', $names);
         $this->assertLessThanOrEqual(15, count($names));
     }
 
@@ -28,5 +28,10 @@ class FilterLocationAutocompleteTest extends TestCase
         $this->getJson('/locations?kind=filter&q=SecretDistrictUnique')->assertOk()->assertExactJson([]);
         $this->getJson('/locations?kind=area&q=Rungkut&city=Surabaya')->assertOk()->assertJsonFragment(['area' => 'Rungkut']);
         $this->get('/')->assertOk()->assertSee('role="combobox"', false)->assertSee('Pilihan lokasi');
+    }
+    public function test_even_public_listing_locations_do_not_expand_json_suggestions(): void
+    {
+        Property::factory()->create(['area' => 'Graha Family', 'city' => 'Surabaya', 'status' => 'active', 'approval_status' => 'approved']);
+        $this->getJson('/locations?kind=filter&q=Graha%20Family')->assertOk()->assertExactJson([]);
     }
 }
