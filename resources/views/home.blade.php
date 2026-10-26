@@ -38,7 +38,8 @@
                     width="612"
                     height="408"
                 >
-                <div class="hero-image-caption"><span>GADINGPRO SURABAYA</span><span>HUNIAN PILIHAN</span></div>
+                <div class="hero-image-caption"><span>GADINGPRO SURABAYA</span><span>HUNIAN
+                        PILIHAN</span></div>
                 <div class="hero-float"><span class="float-icon">⌂</span>
                     <div><strong>Tempat untuk tumbuh.</strong><small>Hunian, investasi, dan masa
                             depan.</small></div>
@@ -59,11 +60,33 @@
             >{{ $completedCount }}</strong><span>Terjual &amp; tersewa</span></a>
         <p>Berbasis di Surabaya.<br><strong>Berfokus pada kebutuhan Anda.</strong></p>
     </section>
+    <section
+        class="section container"
+        id="latest-listings"
+    >
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">BARU DIUPLOAD</p>
+                <h2>Listing terbaru.</h2>
+            </div>
+            <a
+                class="text-link"
+                href="{{ route('properties.index', ['sort' => 'latest']) }}"
+            >Lihat semua listing ↗</a>
+        </div>
+        <div class="property-grid home-five-cards">
+            @forelse ($latest as $property)
+                <x-property-card :property="$property" />
+            @empty
+                <x-empty-state title="Belum ada listing terbaru" />
+            @endforelse
+        </div>
+    </section>
     <section class="section container">
         <div class="section-heading">
             <div>
                 <p class="eyebrow">PALING BANYAK DILIHAT</p>
-                <h2>Properti populer.<br><span>Paling banyak dilihat customer.</span></h2>
+                <h2>Listing yang banyak dilihat.</h2>
             </div><a
                 class="text-link"
                 href="{{ route('properties.index') }}"
@@ -81,35 +104,6 @@
             @endforelse
         </div>
     </section>
-    <section class="neighborhood-section">
-        <div class="container">
-            <div class="section-heading">
-                <div>
-                    <p class="eyebrow">KENALI LINGKUNGAN ANDA</p>
-                    <h2>Kawasan tepat.<br>Kualitas hidup lebih baik.</h2>
-                </div>
-                <p>Setiap kawasan punya cerita.<br>Temukan yang sesuai dengan Anda.</p>
-            </div>
-            <div class="neighborhood-grid">
-                @foreach (['Citraland' => 'Ruang hijau & kehidupan modern', 'Pakuwon Indah' => 'Gaya hidup yang dinamis', 'Graha Family' => 'Hunian tenang di lokasi premium'] as $area => $copy)
-                    <a
-                        data-aos="fade-up"
-                        href="{{ route('properties.index', ['location' => $area]) }}"
-                        class="neighborhood-card"
-                    ><img
-                            src="{{ asset('images/property-' . ($loop->index + 2) . '.svg') }}"
-                            alt="Ilustrasi kawasan {{ $area }}"
-                            loading="lazy"
-                        >
-                        <div><small>SURABAYA BARAT</small>
-                            <h3>{{ $area }} <span>↗</span></h3>
-                            <p>{{ $copy }}</p>
-                        </div>
-                    </a>
-                @endforeach
-            </div>
-        </div>
-    </section>
     <section
         class="section container"
         id="special-recommendation"
@@ -117,7 +111,7 @@
         <div class="section-heading">
             <div>
                 <p class="eyebrow">REKOMENDASI KHUSUS AGENT</p>
-                <h2>Special Recommendation.<br><span>Peluang istimewa untuk Anda.</span></h2>
+                <h2>Spesial rekomendasi.</h2>
             </div>
         </div>
         <div class="property-grid home-five-cards">

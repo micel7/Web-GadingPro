@@ -1,4 +1,6 @@
 import Alpine from 'alpinejs';
+import { locationFilter } from './location-filter';
+Alpine.data('locationFilter', locationFilter);
 import { listingDraftForm, deviceListingDrafts } from './listing-drafts';
 Alpine.data('listingDraftForm', listingDraftForm);
 Alpine.data('deviceListingDrafts', deviceListingDrafts);

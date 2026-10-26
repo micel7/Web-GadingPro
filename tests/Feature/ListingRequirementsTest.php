@@ -57,8 +57,9 @@ class ListingRequirementsTest extends TestCase
         ]);
         $this->get('/')
             ->assertOk()
-            ->assertSeeInOrder([$older->title, $newer->title])
-            ->assertSee('Special Recommendation.')
+            ->assertSeeInOrder(['Listing terbaru.', 'Listing yang banyak dilihat.', 'Spesial rekomendasi.'])
+            ->assertViewHas('featured', fn ($items) => $items->first()->id === $older->id)
+            ->assertViewHas('latest', fn ($items) => $items->first()->id === $newer->id)
             ->assertSee(Property::RECOMMENDATIONS[0]);
     }
 

@@ -4514,3 +4514,13 @@ body {
 .detail-heading .listing-view-count {
     margin-top: 10px;
 }
+
+.location-results button.location-option-active {
+    background: #eef4fa;
+    outline: 2px solid #f47a24;
+    outline-offset: -2px;
+}
+.filter-form .location-field > label {
+    color: #344e68;
+    font-size: 16px;
+}

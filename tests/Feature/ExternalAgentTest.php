@@ -77,7 +77,7 @@ class ExternalAgentTest extends TestCase
         Property::factory()->create(['title' => 'Completed showcase listing', 'status' => 'sold']);
         $this->get('/')
             ->assertOk()
-            ->assertSee('Special Recommendation.')
+            ->assertSee('Spesial rekomendasi.')
             ->assertSee(Property::RECOMMENDATIONS[0])
             ->assertDontSee('Completed showcase listing')
             ->assertDontSee('LANGKAH YANG BERHASIL');

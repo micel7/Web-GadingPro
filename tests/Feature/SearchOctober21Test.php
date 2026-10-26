@@ -38,11 +38,11 @@ class SearchOctober21Test extends TestCase
 
     public function test_complete_districts_and_manual_prices_are_in_shared_filter(): void
     {
-        $this->get('/')->assertOk()->assertSee('Lakarsantri')->assertSee('Rungkut')
+        $this->get('/')->assertOk()->assertSee('Ketik kecamatan, kota, atau kawasan')
             ->assertSee('Harga min. (Rp)')->assertSee('Harga maks. (Rp)')
             ->assertDontSee('ANGGARAN MAKSIMAL');
         $this->actingAs(User::factory()->create(['role' => 'agent']))
-            ->get('/agent/dashboard')->assertOk()->assertSee('Harga maks. (Rp)')->assertSee('Lakarsantri');
+            ->get('/agent/dashboard')->assertOk()->assertSee('Harga maks. (Rp)')->assertSee('Ketik kecamatan, kota, atau kawasan');
         Property::factory()->create(['status' => 'sold']);
         Property::factory()->create(['status' => 'rented']);
         Property::factory()->create(['status' => 'active']);

@@ -65,13 +65,7 @@
         :value="request('property_type')"
         placeholder="Semua tipe"
     />
-    <x-select
-        name="location"
-        label="Lokasi (kecamatan)"
-        :options="$locationOptions"
-        :value="request('location')"
-        placeholder="Semua kecamatan"
-    />
+    <x-filter-location />
     <div class="two-columns"><x-price-filter
             name="min_price"
             label="Harga min. (Rp)"

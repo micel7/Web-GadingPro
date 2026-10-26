@@ -24,7 +24,7 @@ class FilterLocationRevisionTest extends TestCase
                 ->assertSee('href="'.url($path).'"', false);
         }
         $this->get('/properties?location=Rungkut')->assertOk()->assertSee('1 properti');
-        $this->get('/')->assertOk()->assertSee('Semua kecamatan')->assertSee('Rungkut');
+        $this->get('/')->assertOk()->assertSee('Ketik kecamatan, kota, atau kawasan')->assertSee('Rungkut');
         $this->get('/properties?min_price=1750000000&max_price=100000000000')
             ->assertOk()
             ->assertSee('value="1.750.000.000"', false)

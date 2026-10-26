@@ -13,6 +13,13 @@ class PublicPropertyController extends Controller
     public function home()
     {
         return view('home', [
+            'latest' => Property::with(['images', 'agent'])->withCount('views')
+                ->where('approval_status', 'approved')
+                ->where('status', 'active')
+                ->latest()
+                ->orderByDesc('id')
+                ->take(5)
+                ->get(),
             'featured' => Property::with(['images', 'agent'])->withCount('views')
                 ->where('approval_status', 'approved')
                 ->where('status', 'active')
