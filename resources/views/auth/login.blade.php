@@ -4,6 +4,7 @@
         method="POST"
         action="{{ route('login') }}"
         class="form-stack"
+        x-data="{ pwa: window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true }"
     >@csrf<x-input
             name="email"
             label="Email"
@@ -21,7 +22,8 @@
                     type="checkbox"
                     name="remember"
                     value="1"
-                > Ingat saya</label><a
+                    x-init="$el.checked = pwa || @js((bool) old('remember'))"
+                ><span x-text="pwa ? 'Tetap masuk di aplikasi' : 'Ingat saya'">Ingat saya</span></label><a
                 class="orange"
                 href="{{ route('password.request') }}"
             >Lupa password?</a></div><x-button>Masuk ↗</x-button>

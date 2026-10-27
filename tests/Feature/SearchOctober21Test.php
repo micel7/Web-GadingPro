@@ -11,17 +11,19 @@ class SearchOctober21Test extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_numeric_code_is_exact_and_description_contact_is_not_searched(): void
+    public function test_keywords_match_title_description_and_full_code_exactly(): void
     {
-        $target = Property::factory()->create(['listing_code' => 'GPSBY-000027', 'title' => 'Properti target']);
-        Property::factory()->create(['listing_code' => 'GPSBY-000127', 'title' => 'Properti lain', 'description' => 'Hubungi 081227999']);
-        $this->actingAs(User::factory()->create());
-        foreach (['27', '000027', 'GPSBY-000027'] as $keyword) {
-            $this->get('/properties?keyword='.urlencode($keyword))->assertOk()
-                ->assertSee($target->title)->assertDontSee('Properti lain')->assertSee('1 properti');
+        Property::factory()->create(['title' => 'Rumah 2 kamar tidur', 'description' => 'Hunian nyaman', 'listing_code' => 'GPSBY-000032']);
+        Property::factory()->create(['title' => 'Rumah taman luas', 'description' => 'Tersedia 2 kamar mandi', 'listing_code' => 'GPSBY-000033']);
+        Property::factory()->create(['title' => 'Office pusat kota', 'description' => 'Siap pakai', 'listing_code' => 'GPSBY-000002', 'area' => 'Kawasan 2']);
+        foreach (['customer', 'agent'] as $role) {
+            $this->actingAs(User::factory()->create(['role' => $role]));
+            $path = $role === 'agent' ? '/agent/properties' : '/properties';
+            $this->get($path.'?keyword=2')->assertOk()
+                ->assertSee('Rumah 2 kamar tidur')->assertSee('Rumah taman luas')->assertDontSee('Office pusat kota');
+            $this->get($path.'?keyword=GPSBY-000002')->assertOk()->assertSee('Office pusat kota')->assertDontSee('Rumah 2 kamar tidur')->assertDontSee('Rumah taman luas');
+            $this->get($path.'?keyword=Tersedia')->assertOk()->assertSee('Rumah taman luas')->assertDontSee('Rumah 2 kamar tidur');
         }
-        $this->get('/properties?keyword=Hubungi')->assertOk()->assertSee('0 properti');
-        $this->get('/properties?keyword=SHM')->assertOk()->assertSee('2 properti');
     }
 
     public function test_guest_must_login_and_filter_query_is_preserved(): void
@@ -56,5 +58,20 @@ class SearchOctober21Test extends TestCase
             ->assertSee('Ruko London AA6 No. 21')
             ->assertSee('0895-0816-6577')
             ->assertDontSee('Alamat kantor dan kontak resmi cabang belum diisi');
+    }
+    public function test_complete_code_is_exact_and_never_matches_description_or_hidden_listing(): void
+    {
+        $target = Property::factory()->create(['listing_code' => 'GPSBY-000027', 'title' => 'Exact target']);
+        Property::factory()->create(['listing_code' => 'GPSBY-000127', 'title' => 'Code in description', 'description' => 'Referensi GPSBY-000027 dan telepon 081227']);
+        Property::factory()->create(['listing_code' => 'GPSBY-000028', 'status' => 'draft', 'title' => 'Private hidden code']);
+        foreach (['customer', 'agent'] as $role) {
+            $this->actingAs(User::factory()->create(['role' => $role]));
+            $path = $role === 'agent' ? '/agent/properties' : '/properties';
+            foreach (['GPSBY-000027', 'gpsby-000027', ' GPSBY-000027 '] as $keyword) {
+                $this->get($path.'?keyword='.urlencode($keyword))->assertOk()
+                    ->assertSee($target->title)->assertDontSee('Code in description');
+            }
+            $this->get($path.'?keyword=GPSBY-000028')->assertOk()->assertDontSee('Private hidden code');
+        }
     }
 }

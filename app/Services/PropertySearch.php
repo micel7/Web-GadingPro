@@ -65,15 +65,13 @@ class PropertySearch
         }
         if ($request->filled('keyword')) {
             $keyword = trim($request->input('keyword'));
-            if (preg_match('/^(?:GPSBY-)?([0-9]+)$/i', $keyword, $matches)) {
-                $number = ltrim($matches[1], '0') ?: '0';
-                $query->where('listing_code', 'GPSBY-'.str_pad($number, 6, '0', STR_PAD_LEFT));
+            if (preg_match('/\AGPSBY-[0-9]+\z/i', $keyword)) {
+                $query->where('listing_code', strtoupper($keyword));
             } else {
                 $word = '%'.$keyword.'%';
                 $query->where(function ($listing) use ($word) {
-                    foreach (['title', 'listing_code', 'property_type', 'area', 'city', 'province', 'certificate', 'furnishing', 'facing'] as $field) {
-                        $listing->orWhere($field, 'like', $word);
-                    }
+                    $listing->where('title', 'like', $word)
+                        ->orWhere('description', 'like', $word);
                 });
             }
         }

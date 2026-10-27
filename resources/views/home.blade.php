@@ -127,7 +127,7 @@
         <div class="container why-grid">
             <div>
                 <p class="eyebrow">BERSAMA GADINGPRO SURABAYA</p>
-                <h2>Bukan sekadar properti.<br>Ini tentang langkah<br><em>berikutnya.</em></h2>
+                <h2>Kenapa harus memilih<br>GadingPro sebagai<br><em>mitra properti anda.</em></h2>
                 <p>Kami mendampingi pencarian Anda, dari mengenali kawasan sampai menemukan properti
                     yang sesuai.</p><x-button
                     :href="route('about')"
@@ -163,8 +163,12 @@
     </section>
     <section class="container cta-section">
         <div>
-            <p class="eyebrow">MARI MULAI PERCAKAPAN</p>
+            <p class="eyebrow">Mau Memulai Bisnis dengan Modal Minim dan Pendapatan TInggi</p>
             <h2>Properti impian Anda<br>bisa dimulai dari satu obrolan.</h2>
-        </div><x-button :href="route('agents.index')">Hubungi Agent ↗</x-button>
+        </div><x-button
+            href="https://wa.me/6289677228118"
+            target="_blank"
+            rel="noopener noreferrer"
+        >Gabung sebagai Agent ↗</x-button>
     </section>
 </x-layout>

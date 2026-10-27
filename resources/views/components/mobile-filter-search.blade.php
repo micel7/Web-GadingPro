@@ -20,8 +20,8 @@
             type="search"
             name="keyword"
             value="{{ request('keyword') }}"
-            placeholder="Cari properti atau kode listing..."
-            aria-label="Cari properti atau kode listing"
+            placeholder="Cari properti / kode lengkap..."
+            aria-label="Cari judul, deskripsi, atau kode listing lengkap"
         >
         <button
             x-ref="searchButton"

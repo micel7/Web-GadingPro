@@ -20,7 +20,7 @@
         name="keyword"
         label="Kata kunci"
         :value="request('keyword')"
-        placeholder="Nama / kode listing"
+        placeholder="Judul / deskripsi / kode lengkap"
     />
     @if ($managed)
         <input
