@@ -95,7 +95,11 @@ class PropertySearch
         }
         foreach (['bedrooms', 'bathrooms'] as $field) {
             if ($request->filled($field)) {
-                $query->where($field, '>=', $request->input($field));
+                // The column is selected from this fixed list, never from user input.
+                $query->whereRaw(
+                    "(CAST({$field} AS DECIMAL(10, 0)) + CASE WHEN INSTR({$field}, '+') > 0 THEN CAST(SUBSTR({$field}, INSTR({$field}, '+') + 1) AS DECIMAL(10, 0)) ELSE 0 END) >= ?",
+                    [$request->input($field)],
+                );
             }
         }
         match ($request->input('sort')) {

@@ -9,7 +9,15 @@ function database() {
             const store = request.result.createObjectStore(STORE, { keyPath: 'key' });
             store.createIndex('account', 'account');
         };
-        request.onsuccess = () => resolve(request.result);
+        request.onsuccess = () => {
+            const db = request.result;
+            db.onversionchange = () => {
+                db.close();
+                databasePromise = null;
+            };
+            db.onclose = () => { databasePromise = null; };
+            resolve(db);
+        };
         request.onerror = () => reject(request.error);
         request.onblocked = () => reject(new Error('Penyimpanan draft sedang diblokir.'));
     }).catch((error) => {
@@ -37,6 +45,15 @@ export const drafts = {
     forAccount: (account) =>
         transact('readonly', (store) => store.index('account').getAll(account)),
 };
+
+export function draftStorageWarning(error) {
+    const detail = error?.name === 'QuotaExceededError'
+        ? 'Batas penyimpanan browser tercapai.'
+        : ['SecurityError', 'NotAllowedError'].includes(error?.name)
+            ? 'Browser menolak akses penyimpanan perangkat.'
+            : 'Penyimpanan browser belum dapat diakses (' + (error?.name || 'UnknownError') + ').';
+    return 'Draft perangkat gagal disimpan. ' + detail + ' Isian masih ada di halaman ini; jangan refresh atau tutup halaman. Salin isian penting terlebih dahulu.';
+}
 
 function identifier() {
     if (crypto.randomUUID) return crypto.randomUUID();
@@ -137,9 +154,8 @@ export function listingDraftForm(config) {
                     this.notice =
                         'Ada draft perangkat yang belum dikonfirmasi tersimpan di server. Pulihkan untuk melanjutkan.';
                 }
-            } catch {
-                this.storageWarning =
-                    'Penyimpanan draft perangkat tidak tersedia. Jangan tutup halaman sebelum listing berhasil disimpan di server.';
+            } catch (error) {
+                this.storageWarning = draftStorageWarning(error);
             } finally {
                 this.initialized = true;
             }
@@ -218,9 +234,8 @@ export function listingDraftForm(config) {
                         'Draft teks dan foto tersimpan di perangkat ini. Belum dikirim ke server.';
                 window.dispatchEvent(new CustomEvent('listing-draft-saved'));
                 return true;
-            } catch {
-                this.storageWarning =
-                    'Draft perangkat gagal disimpan (penyimpanan penuh atau diblokir). Isian masih ada di halaman ini; jangan ditutup.';
+            } catch (error) {
+                this.storageWarning = draftStorageWarning(error);
                 return false;
             }
         },
@@ -272,6 +287,28 @@ export function listingDraftForm(config) {
             this.recovery = null;
             await this.saveDraft(true);
         },
+        async refreshSession() {
+            const response = await fetch(config.sessionUrl, {
+                credentials: 'same-origin',
+                cache: 'no-store',
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            });
+            if (response.status === 401 || response.status === 419) {
+                this.notice = 'Sesi login perlu dipulihkan. Jangan refresh atau tutup formulir ini. Login ulang dengan akun yang sama melalui tab lain, kembali ke sini, lalu tekan Simpan listing lagi. Jika draft gagal disimpan, salin isian penting terlebih dahulu.';
+                return false;
+            }
+            if (!response.ok) throw new Error('Session check failed');
+            const session = await response.json();
+            if (String(session.account) !== String(config.account)) {
+                this.notice = 'Akun login sudah berganti. Pengiriman dihentikan agar listing tidak masuk ke akun lain. Salin isian penting dan login kembali dengan akun pembuat formulir ini.';
+                return false;
+            }
+            if (typeof session.csrf_token !== 'string' || !session.csrf_token) {
+                throw new Error('Missing session token');
+            }
+            this.form.elements.namedItem('_token').value = session.csrf_token;
+            return true;
+        },
         async submitListing(event) {
             if (this.submitting) return;
             if (this.recoveryVisible) {
@@ -286,6 +323,7 @@ export function listingDraftForm(config) {
                 ? 'Draft perangkat diamankan. Sedang mengirim listing ke server...'
                 : 'Sedang mengirim listing ke server...';
             try {
+                if (!await this.refreshSession()) return;
                 const response = await fetch(this.form.action, {
                     method: 'POST',
                     credentials: 'same-origin',
@@ -314,7 +352,7 @@ export function listingDraftForm(config) {
                         'Listing belum tersimpan di server. Perbaiki isian yang ditandai; draft perangkat tetap ada.';
                 } else if (response.status === 419 || response.status === 401) {
                     this.notice =
-                        'Sesi login berakhir. Login ulang melalui tab lain, lalu refresh dan pulihkan draft pada halaman ini.';
+                        'Sesi atau token keamanan berubah saat pengiriman. Jangan refresh halaman. Login ulang dengan akun yang sama melalui tab lain bila diperlukan, lalu tekan Simpan listing lagi di sini.';
                 } else if (response.status === 413) {
                     this.notice =
                         'Ukuran unggahan melebihi batas hosting. Foto dan isian tetap ada; kurangi ukuran atau jumlah foto, lalu coba lagi.';

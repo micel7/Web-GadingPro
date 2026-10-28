@@ -4,6 +4,13 @@
                 class="required-marker"
                 aria-hidden="true"
             >*</span>
+        @elseif ($attributes->has('x-bind:required'))
+            <span
+                class="required-marker"
+                aria-hidden="true"
+                x-show="{{ $attributes->get('x-bind:required') }}"
+                x-cloak
+            >*</span>
         @endif
     </span><select
         name="{{ $name }}"

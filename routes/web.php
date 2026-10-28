@@ -49,6 +49,13 @@ Route::middleware('guest')->group(function () {
         ->name('password.update');
 });
 Route::middleware('auth')->group(function () {
+    Route::get('/session-status', function (\Illuminate\Http\Request $request) {
+        return response()->json([
+            'account' => (string) $request->user()->id,
+            'csrf_token' => csrf_token(),
+        ])->header('Cache-Control', 'no-store, private');
+    })->name('session.status');
+
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile/password', [ProfileController::class, 'password'])->middleware('throttle:10,1')->name('profile.password');

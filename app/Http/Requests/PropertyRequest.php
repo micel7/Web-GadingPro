@@ -31,6 +31,11 @@ class PropertyRequest extends FormRequest
                 'furnishing' => 'Unfurnished',
             ]);
         }
+        foreach (['bedrooms', 'bathrooms'] as $field) {
+            if (is_string($this->input($field))) {
+                $this->merge([$field => preg_replace('/\s+/', '', $this->input($field))]);
+            }
+        }
         if ($this->input('certificate') === 'SHMSRS') {
             $this->merge(['certificate' => 'SHMRS']);
         }
@@ -80,16 +85,12 @@ class PropertyRequest extends FormRequest
             'bedrooms' => [
                 'required_unless:property_type,Tanah',
                 'nullable',
-                'integer',
-                'min:0',
-                'max:100',
+                'regex:/\A[0-9]{1,3}(?:\+[0-9]{1,3})?\z/',
             ],
             'bathrooms' => [
                 'required_unless:property_type,Tanah',
                 'nullable',
-                'integer',
-                'min:0',
-                'max:100',
+                'regex:/\A[0-9]{1,3}(?:\+[0-9]{1,3})?\z/',
             ],
             'land_area' => ['required', 'numeric', 'min:0', 'max:99999999'],
             'building_area' => [
@@ -146,8 +147,8 @@ class PropertyRequest extends FormRequest
                 },
             ],
             'recommendation_category' => ['nullable', Rule::in(Property::RECOMMENDATIONS)],
-            'land_dimensions' => ['required', 'string', 'max:100'],
-            'facing' => ['required', Rule::in(Property::FACINGS)],
+            'land_dimensions' => ['nullable', 'string', 'max:100'],
+            'facing' => ['required_unless:property_type,Apartemen', 'nullable', Rule::in(Property::FACINGS)],
             'surroundings' => ['nullable', Rule::in(Property::SURROUNDINGS)],
             'is_featured' => ['sometimes', 'boolean'],
             'facilities' => ['array'],

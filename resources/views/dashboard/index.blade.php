@@ -9,7 +9,7 @@
         />
     @endif
     <div class="{{ auth()->user()->role === 'agent' ? 'desktop-agent-dashboard' : '' }}">
-        <div class="section-heading"><img
+        <div class="section-heading {{ auth()->user()->role === 'admin' ? 'admin-dashboard-welcome' : '' }}"><img
                 class="dashboard-profile-photo"
                 src="{{ auth()->user()->photo_url }}"
                 alt="Foto profil {{ auth()->user()->name }}"

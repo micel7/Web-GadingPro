@@ -10,7 +10,7 @@
         <a href="{{ url('/' . auth()->user()->role . '/properties') }}">← Kembali</a>
     </div>
     @php
-        $draftConfig = ['account' => (string) auth()->id(), 'propertyId' => $property->id];
+        $draftConfig = ['account' => (string) auth()->id(), 'propertyId' => $property->id, 'sessionUrl' => route('session.status')];
     @endphp
     <div x-data="listingDraftForm(@js($draftConfig))">
         <section
@@ -224,8 +224,9 @@
                             <x-input
                                 :name="$field"
                                 :label="$label"
-                                type="number"
-                                min="0"
+                                :type="in_array($field, ['bedrooms', 'bathrooms']) ? 'text' : 'number'"
+                                :min="in_array($field, ['bedrooms', 'bathrooms']) ? null : '0'"
+                                :placeholder="in_array($field, ['bedrooms', 'bathrooms']) ? 'Contoh: 2+1' : null"
                                 :step="in_array($field, ['land_area', 'building_area'])
                                     ? '0.01'
                                     : '1'"
@@ -260,13 +261,12 @@
                 </div>
                 <div class="form-grid">
                     <x-input
-                        required
                         name="land_dimensions"
                         label="Dimensi tanah (contoh: 10 × 20 m)"
                         :value="$property->land_dimensions"
                     />
                     <x-select
-                        required
+                        x-bind:required="propertyType !== 'Apartemen'"
                         name="facing"
                         label="Hadap"
                         :options="array_combine(
