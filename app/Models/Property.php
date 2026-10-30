@@ -146,6 +146,40 @@ class Property extends Model
             ($this->transaction_type === 'rent' ? ' / tahun' : '');
     }
 
+    public function getShareTextAttribute(): string
+    {
+        $area = fn ($value) => rtrim(rtrim(number_format((float) $value, 2, ',', '.'), '0'), ',');
+        $lines = [
+            mb_strtoupper($this->title),
+            ($this->transaction_type === 'rent' ? 'Sewa ' : 'Jual ').$this->property_type,
+            $this->area.' - '.$this->city,
+            'LT '.$area($this->land_area).' LB '.$area($this->building_area),
+            'KT '.$this->bedrooms.' KM '.$this->bathrooms,
+        ];
+        if ($this->land_dimensions) {
+            $lines[] = 'Dimensi '.$this->land_dimensions;
+        }
+        if ($this->electricity !== null) {
+            $lines[] = 'Listrik '.$this->electricity;
+        }
+        $lines[] = $this->price_label;
+        $lines[] = $this->certificate;
+        if ($this->facing) {
+            $lines[] = 'Hadap '.$this->facing;
+        }
+        $lines[] = '';
+        $lines[] = trim(strip_tags($this->description));
+        $lines[] = '';
+        $lines[] = 'Hubungi:';
+        $lines[] = $this->agent->name.($this->agent->phone ? ' - '.$this->agent->phone : '');
+        $lines[] = 'GadingPro Surabaya';
+        $lines[] = route('agents.show', $this->agent);
+        $lines[] = '';
+        $lines[] = 'Kode: '.$this->listing_code;
+
+        return implode("\n", $lines);
+    }
+
     public function getTransactionLabelAttribute(): string
     {
         return $this->transaction_type === 'sell' ? 'Dijual' : 'Disewa';

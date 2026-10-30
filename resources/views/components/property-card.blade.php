@@ -77,6 +77,7 @@
             </div>
             <p class="mobile-listing-meta">{{ $property->listing_code }} · Diperbarui
                 {{ $property->updated_at->diffForHumans() }}</p>
+            <x-listing-share :property="$property" />
             <div class="card-footer">
                 <a href="{{ route('agents.show', $property->agent) }}">
                     <img

@@ -12,6 +12,7 @@
             </div>
             <div><x-badge tone="orange">{{ $property->transaction_label }}</x-badge>
                 <x-badge>{{ $property->status_label }}</x-badge>
+                <x-listing-share :property="$property" />
             </div>
         </div>
         <div
@@ -38,7 +39,9 @@
                         ></button>
                 @endforeach
             </div>
-            <x-modal title="Galeri properti"><img
+            <x-modal title="Galeri properti">
+                <x-listing-photo-share :property="$property" />
+                <img
                     :src="current"
                     alt="{{ $property->title }}"
                     class="lightbox-image"
