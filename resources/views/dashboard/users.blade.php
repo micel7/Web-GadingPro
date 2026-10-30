@@ -33,7 +33,11 @@
                     /><x-input
                         name="joined_at"
                         label="Tanggal masuk GadingPro"
-                        type="date"
+                        type="text"
+                        placeholder="dd/mm/yyyy"
+                        inputmode="numeric"
+                        maxlength="10"
+                        pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}"
                         required
                     /><x-input
                         name="password"
@@ -57,9 +61,7 @@
                         <th>Email</th>
                         <th>Telepon</th>
                         <th>{{ $kind === 'agent' ? 'Listing' : 'Terdaftar' }}</th>
-                        @if ($kind === 'agent')
-                            <th>Aksi</th>
-                        @endif
+                        <th>Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -74,8 +76,8 @@
                             <td>{{ $user->phone ?? '—' }}</td>
                             <td>{{ $kind === 'agent' ? $user->properties_count : $user->created_at->format('d/m/Y') }}
                             </td>
-                            @if ($kind === 'agent')
-                                <td>
+                            <td>
+                                @if ($kind === 'agent')
                                     <details>
                                         <summary class="orange">Edit</summary>
                                         <form
@@ -100,8 +102,12 @@
                                             /><x-input
                                                 name="joined_at"
                                                 label="Tanggal masuk GadingPro"
-                                                type="date"
-                                                :value="$user->joined_at?->format('Y-m-d')"
+                                                type="text"
+                        placeholder="dd/mm/yyyy"
+                        inputmode="numeric"
+                        maxlength="10"
+                        pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}"
+                                                :value="$user->joined_at?->format('d/m/Y')"
                                                 required
                                             /><x-button>Simpan</x-button></form>
                                     </details>
@@ -111,12 +117,18 @@
                                         onsubmit="return confirm('Hapus agent ini?')"
                                     >@csrf @method('DELETE')<button class="danger">Hapus</button>
                                     </form>
-                                </td>
-                            @endif
+                                @endif
+                                <x-admin-password-reset :user="$user" />
+                            </td>
                         </tr>
                     @endforeach
                 </tbody>
             </table>
-        </div><x-pagination :items="$users" />
+        </div>
+        @if ($kind === 'agent')
+            {{ $users->onEachSide(1)->links('components.agent-pagination') }}
+        @else
+            <x-pagination :items="$users" />
+        @endif
     </section>
 </x-layout>

@@ -4541,3 +4541,29 @@ body {
         min-width: 0;
     }
 }
+
+/* Keep both desktop dashboard greetings in the same central column. */
+@media (min-width: 768px) {
+    .dashboard-body .dashboard-welcome-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        gap: 24px;
+    }
+
+    .dashboard-welcome-row > .dashboard-profile-photo {
+        grid-column: 1;
+        justify-self: start;
+    }
+
+    .dashboard-welcome-row > div {
+        grid-column: 2;
+        min-width: 0;
+        text-align: left;
+    }
+
+    .dashboard-welcome-row > .button {
+        grid-column: 3;
+        justify-self: end;
+    }
+}

@@ -29,9 +29,7 @@
             >Home</a><a
                 href="{{ route('properties.index') }}"
                 class="{{ request()->is('properties*') ? 'current' : '' }}"
-            >Properti</a><a href="{{ route('agents.index') }}">Agent</a><a
-                href="{{ route('about') }}"
-            >Tentang Kami</a><a href="{{ route('contact') }}">Kontak</a></div>
+            >Properti</a><a href="{{ route('agents.index') }}">Agent</a><a href="{{ route('contact') }}">Kontak</a></div>
         @endunless
         <div class="nav-actions">@auth<div
                     class="profile-menu"
@@ -85,7 +83,7 @@
         x-cloak
         x-transition
     >
-        @foreach (['home' => 'Home', 'properties.index' => 'Properti', 'agents.index' => 'Agent', 'about' => 'Tentang Kami', 'contact' => 'Kontak'] as $route => $label)
+        @foreach (['home' => 'Home', 'properties.index' => 'Properti', 'agents.index' => 'Agent', 'contact' => 'Kontak'] as $route => $label)
             <a href="{{ route($route) }}">{{ $label }}</a>
         @endforeach
     </div>

@@ -47,12 +47,9 @@ class AuthController extends Controller
 
     public function forgot(Request $request)
     {
-        $request->validate(['email' => 'required|email']);
-        Password::sendResetLink($request->only('email'));
-
-        return back()->with(
+        return redirect()->route('password.request')->with(
             'success',
-            'Jika email terdaftar, tautan reset password telah dikirim.',
+            'Pemulihan akun dibantu admin melalui WhatsApp. Hubungi admin untuk verifikasi kepemilikan akun.',
         );
     }
 
@@ -83,6 +80,6 @@ class AuthController extends Controller
 
         return $status === Password::PASSWORD_RESET
             ? redirect('/login')->with('success', 'Password berhasil diperbarui.')
-            : back()->withErrors(['email' => __($status)]);
+            : back()->withErrors(['email' => 'Tautan reset tidak valid, sudah digunakan, atau sudah kedaluwarsa. Hubungi admin untuk meminta tautan baru.']);
     }
 }

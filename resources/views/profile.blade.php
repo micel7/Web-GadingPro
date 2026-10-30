@@ -2,9 +2,13 @@
     title="Profil saya"
     :dashboard="in_array(auth()->user()->role, ['agent', 'admin'], true)"
 >
+    @php
+        $passwordErrors = $errors->has('current_password') || $errors->has('password') || $errors->has('password_confirmation');
+        $initialPanel = $passwordErrors ? 'password' : ($errors->any() ? 'profile' : null);
+    @endphp
     <section
         class="profile-page {{ in_array(auth()->user()->role, ['agent', 'admin'], true) ? '' : 'container section' }}"
-        x-data="{ editing: false, passwordEditing: false, preview: null }"
+        x-data="{ activePanel: @js($initialPanel), preview: null }"
     >
         <input
             x-ref="photoInput"
@@ -23,7 +27,7 @@
                 ><button
                     type="button"
                     class="profile-photo-edit"
-                    @click="editing=true; $nextTick(() => $refs.photoInput.click())"
+                    @click="activePanel='profile'; $nextTick(() => $refs.photoInput.click())"
                     aria-label="Ganti foto profil"
                 ><x-icon name="camera" /></button></div>
             <h1>{{ auth()->user()->name }}</h1><span
@@ -51,13 +55,13 @@
             <h2>Akun</h2><button
                 type="button"
                 class="profile-settings-row"
-                @click="editing=!editing"
-                :aria-expanded="editing"
+                @click="activePanel = activePanel === 'profile' ? null : 'profile'"
+                :aria-expanded="activePanel === 'profile'"
             ><x-icon name="profile" /><span>Edit profil</span><span>→</span></button><button
                 type="button"
                 class="profile-settings-row"
-                @click="passwordEditing=!passwordEditing"
-                :aria-expanded="passwordEditing"
+                @click="activePanel = activePanel === 'password' ? null : 'password'"
+                :aria-expanded="activePanel === 'password'"
             ><x-icon name="help" /><span>Ubah password</span><span>→</span></button>
         </section>
         <form
@@ -66,7 +70,7 @@
             enctype="multipart/form-data"
             action="{{ route('profile.update') }}"
             class="profile-settings-card profile-form form-stack"
-            x-show="editing || @js($errors->any())"
+            x-show="activePanel === 'profile'"
             x-cloak
         >@csrf @method('PUT')<h2>Perbarui data Anda</h2><x-input
                 name="name"
@@ -98,20 +102,12 @@
             @endif
             <x-button>Simpan profil</x-button>
         </form>
-        <section class="profile-settings-card">
-            <h2>Tentang</h2><a
-                class="profile-settings-row"
-                href="{{ route('contact') }}"
-            ><x-icon name="help" /><span>Hubungi GadingPro</span><span>→</span></a><a
-                class="profile-settings-row"
-                href="{{ route('install.help') }}"
-            ><x-icon name="project" /><span>Cara pasang aplikasi</span><span>→</span></a>
-        </section>
         <form
-            class="profile-settings-card form-stack"
+            id="profile-password"
+            class="profile-settings-card profile-form form-stack"
             method="POST"
             action="{{ route('profile.password') }}"
-            x-show="passwordEditing || @js($errors->has('current_password') || $errors->has('password'))"
+            x-show="activePanel === 'password'"
             x-cloak
         >
             @csrf @method('PUT')
@@ -139,6 +135,15 @@
             />
             <x-button>Simpan password</x-button>
         </form>
+        <section class="profile-settings-card">
+            <h2>Tentang</h2><a
+                class="profile-settings-row"
+                href="{{ route('contact') }}"
+            ><x-icon name="help" /><span>Hubungi GadingPro</span><span>→</span></a><a
+                class="profile-settings-row"
+                href="{{ route('install.help') }}"
+            ><x-icon name="project" /><span>Cara pasang aplikasi</span><span>→</span></a>
+        </section>
         <form
             class="profile-settings-card profile-logout"
             method="POST"

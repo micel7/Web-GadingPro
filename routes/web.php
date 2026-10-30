@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminListingController;
 use App\Http\Controllers\AdminUserController;
+use App\Http\Controllers\AdminPasswordResetController;
 use App\Http\Controllers\AgentController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
@@ -42,7 +43,8 @@ Route::middleware('guest')->group(function () {
         ->name('password.email');
     Route::get(
         '/reset-password/{token}',
-        fn (string $token) => view('auth.reset', ['token' => $token]),
+        fn (string $token) => response()->view('auth.reset', ['token' => $token])
+            ->header('Cache-Control', 'no-store, private')->header('Referrer-Policy', 'no-referrer'),
     )->name('password.reset');
     Route::post('/reset-password', [AuthController::class, 'reset'])
         ->middleware('throttle:5,1')
@@ -95,6 +97,8 @@ Route::middleware('auth')->group(function () {
         ->group(function () {
             Route::get('/projects', [ProjectController::class, 'manage'])->name('projects.index');
             Route::resource('projects', ProjectController::class)->except(['index', 'show']);
+            Route::post('/users/{user}/password-reset-link', [AdminPasswordResetController::class, 'store'])
+                ->middleware('throttle:10,1')->name('users.password-reset-link');
             Route::get('/agents', [AdminUserController::class, 'agents'])->name('agents');
             Route::post('/agents', [AdminUserController::class, 'store'])->name('agents.store');
             Route::put('/agents/{agent}', [AdminUserController::class, 'update'])->name(
