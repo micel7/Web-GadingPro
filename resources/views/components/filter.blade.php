@@ -66,6 +66,7 @@
         placeholder="Semua tipe"
     />
     <x-filter-location />
+    <p class="muted">Filter dan urutan harga memakai harga total. Harga tanah per m² dikalikan luas tanah.</p>
     <div class="two-columns"><x-price-filter
             name="min_price"
             label="Harga min. (Rp)"

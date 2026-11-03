@@ -79,7 +79,7 @@
                 {{ $property->updated_at->diffForHumans() }}</p>
             <x-listing-share :property="$property" />
             <div class="card-footer">
-                <a href="{{ route('agents.show', $property->agent) }}">
+                <a href="{{ route('agents.show', ['agent' => $property->agent->public_id]) }}">
                     <img
                         src="{{ $property->agent->photo_url }}"
                         alt=""

@@ -150,30 +150,54 @@
                 <x-listing-gallery :images="$property->images" />
             </section>
 
-            <section class="panel">
+            <section class="panel" x-data="{ priceBasis: @js(old('price_basis', $property->price_basis ?? 'total')) }">
                 <p class="eyebrow">03 · HARGA & DESKRIPSI</p>
                 <h2>Harga dan cerita properti.</h2>
-                {{-- Harga mengikuti transaksi; format titik ribuan di resources/js/app.js. --}}
-                <label class="field">
-                    <span
+                {{-- Isi angka harga di kiri dan pilih satuannya di kanan. --}}
+                <div class="field">
+                    <label
+                        for="listing-price"
                         x-text="transactionType === 'rent' ? 'Harga sewa (Rp / tahun)' : 'Harga (Rp)'"
-                    >{{ old('transaction_type', $property->transaction_type) === 'rent' ? 'Harga sewa (Rp / tahun)' : 'Harga (Rp)' }}</span>
-                    <input
-                        name="price"
-                        type="text"
-                        inputmode="numeric"
-                        autocomplete="off"
-                        x-model="price"
-                        @input="formatPrice($event)"
-                        value="{{ old('price', $property->price) }}"
-                        required
-                        aria-label="Harga properti"
-                        placeholder="Contoh: 1.750.000.000"
-                    >
+                    >Harga (Rp)</label>
+                    <div style="display: flex; align-items: stretch; gap: 10px;">
+                        <input
+                            id="listing-price"
+                            name="price"
+                            type="text"
+                            inputmode="numeric"
+                            autocomplete="off"
+                            x-model="price"
+                            @input="formatPrice($event)"
+                            value="{{ old('price', $property->price) }}"
+                            required
+                            aria-label="Harga properti"
+                            placeholder="Contoh: 30.000.000"
+                            style="flex: 1; min-width: 0; width: 100%;"
+                        >
+                        <select
+                            name="price_basis"
+                            aria-label="Satuan harga tanah"
+                            x-model="priceBasis"
+                            x-show="propertyType === 'Tanah'"
+                            x-bind:disabled="propertyType !== 'Tanah'"
+                            x-bind:required="propertyType === 'Tanah'"
+                            x-cloak
+                            style="flex: 0 0 115px; width: 115px;"
+                        >
+                            <option value="total" @selected(old('price_basis', $property->price_basis ?? 'total') === 'total')>Total</option>
+                            <option value="per_m2" @selected(old('price_basis', $property->price_basis ?? 'total') === 'per_m2')>/ m²</option>
+                        </select>
+                    </div>
+                    <small x-show="propertyType === 'Tanah'" x-cloak>
+                        Isi angka saja, lalu pilih Total atau / m². Contoh: 30.000.000 dengan / m² tampil Rp 30.000.000 / m².
+                    </small>
                     @error('price')
                         <small class="orange">{{ $message }}</small>
                     @enderror
-                </label>
+                    @error('price_basis')
+                        <small class="orange">{{ $message }}</small>
+                    @enderror
+                </div>
                 <x-input
                     name="title"
                     label="Judul properti"

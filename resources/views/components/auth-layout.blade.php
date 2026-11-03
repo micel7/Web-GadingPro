@@ -3,10 +3,13 @@
         <div class="auth-visual">
             <p class="eyebrow">GADINGPRO SURABAYA</p>
             <h2>Rumah yang tepat.<br>Cerita yang baru.</h2><img
-                src="{{ asset('images/property-3.svg') }}"
-                alt="Ilustrasi hunian"
+                src="{{ asset('images/mansion.jpg') }}"
+                alt="Rumah dengan taman dan halaman depan"
+                width="612"
+                height="408"
+                style="height: auto;"
             >
-            <p>Temukan, simpan, dan wujudkan langkah properti Anda.</p>
+            <p>kami bersedia membantu</p>
         </div>
         <div class="auth-form"><a
                 class="text-link"

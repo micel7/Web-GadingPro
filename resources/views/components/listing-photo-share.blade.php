@@ -3,7 +3,7 @@
     @php
         $photoPayload = [
             'title' => $property->title,
-            'text' => $property->share_text . "\n" . route('properties.show', $property),
+            'text' => $property->shareTextFor(auth()->user()),
             'name' => $property->listing_code,
         ];
     @endphp

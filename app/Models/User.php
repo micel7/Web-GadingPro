@@ -12,6 +12,13 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
+    protected static function booted(): void
+    {
+        static::creating(function (User $user) {
+            $user->public_id = bin2hex(random_bytes(16));
+        });
+    }
+
     protected $attributes = ['role' => 'customer'];
 
     protected $fillable = [

@@ -20,7 +20,7 @@ class ListingShareTest extends TestCase
         $this->get($url)->assertRedirect('/login');
         $customer = User::factory()->create();
         $this->post('/login', ['email' => $customer->email, 'password' => 'password'])->assertRedirect($url);
-        $this->get($url)->assertOk()->assertSee('Bagikan ke WhatsApp')->assertSee('Salin tautan')->assertSee('value="'.$url.'"', false);
+        $this->get($url)->assertOk()->assertSee('Kirim teks saja ke WhatsApp')->assertSee('Salin tautan')->assertSee('value="'.route('agents.show', ['agent' => $property->agent->public_id]).'"', false);
         $this->actingAs($property->agent)->get('/agent/properties')->assertOk()->assertSee('Bagikan listing');
     }
 
@@ -46,7 +46,7 @@ class ListingShareTest extends TestCase
             'description' => "DIJUAL\nStudio full furnish",
         ]);
         $text = $property->share_text;
-        foreach (['APARTEMEN ORCHARD', 'Jual Apartemen', 'Pakuwon Indah - Surabaya', 'LT 27 LB 27', 'KT 1+1 KM 1', 'Dimensi 8 x 3', 'Listrik 1300', 'Rp 440.000.000', 'PPJB', 'Hadap Utara', 'Studio full furnish', 'Kevin GadingPro - 081233289310', 'GadingPro Surabaya', route('agents.show', $agent)] as $part) {
+        foreach (['APARTEMEN ORCHARD', 'Jual Apartemen', 'Pakuwon Indah - Surabaya', 'LT 27 LB 27', 'KT 1+1 KM 1', 'Dimensi 8 x 3', 'Listrik 1300', 'Rp 440.000.000', 'PPJB', 'Hadap Utara', 'Studio full furnish', 'Kevin GadingPro - 081233289310', 'GadingPro Surabaya', route('agents.show', ['agent' => $agent->public_id])] as $part) {
             $this->assertStringContainsString($part, $text);
         }
         $this->actingAs($agent)->get(route('properties.show', $property))
@@ -55,5 +55,52 @@ class ListingShareTest extends TestCase
         $property->facing = null;
         $this->assertStringNotContainsString('Dimensi ', $property->share_text);
         $this->assertStringNotContainsString('Hadap ', $property->share_text);
+    }
+    public function test_internal_sharer_replaces_contact_in_text_and_photo_without_listing_url(): void
+    {
+        $owner = User::factory()->create(['role' => 'agent', 'name' => 'Pemilik A']);
+        $sharer = User::factory()->create(['role' => 'agent', 'name' => 'Pembagi B', 'phone' => '081234567890']);
+        $property = Property::factory()->create(['agent_id' => $owner->id, 'approval_status' => 'approved', 'status' => 'active']);
+        $this->actingAs($sharer);
+        $text = $property->shareTextFor($sharer);
+        $this->assertStringContainsString("Hubungi:\nPembagi B - 081234567890", $text);
+        $this->assertStringContainsString(route('agents.show', ['agent' => $sharer->public_id]), $text);
+        $this->assertStringNotContainsString('Pemilik A', $text);
+        foreach (['listing-share', 'listing-photo-share'] as $component) {
+            $html = Blade::render('<x-'.$component.' :property="$property" />', ['property' => $property]);
+            $this->assertStringNotContainsString(route('properties.show', $property), $html);
+            $this->assertStringContainsString('Pembagi B', $html);
+            $this->assertStringNotContainsString('Pemilik A', $html);
+        }
+        foreach (['customer', 'external_agent', 'admin'] as $role) {
+            $viewer = User::factory()->create(['role' => $role]);
+            $this->assertSame($owner->id, $property->sharingAgent($viewer)->id);
+        }
+        $this->assertSame($owner->id, $property->fresh()->agent_id);
+        $this->get(route('agents.show', ['agent' => $sharer->public_id]))->assertOk();
+        $this->get(route('agents.show', ['agent' => $viewer->public_id]))->assertNotFound();
+    }
+    public function test_public_profiles_use_random_tokens_and_numeric_ids_do_not_resolve(): void
+    {
+        $agent = User::factory()->create(['role' => 'agent']);
+        $other = User::factory()->create(['role' => 'agent']);
+        $this->assertMatchesRegularExpression('/^[a-f0-9]{32}$/', $agent->public_id);
+        $this->assertNotSame($agent->public_id, $other->public_id);
+        $this->get('/agents/'.$agent->public_id)->assertOk()->assertSee($agent->name);
+        $this->get('/agents/'.$agent->id)->assertNotFound();
+        $this->get('/agents/'.str_repeat('0', 32))->assertNotFound();
+        $this->assertSame((string) $agent->id, (string) $agent->getRouteKey());
+    }
+
+    public function test_share_payload_uses_cover_and_preserves_file_sharing_controls(): void
+    {
+        $property = Property::factory()->create(['approval_status' => 'approved', 'status' => 'active']);
+        $property->images()->create(['path' => 'properties/cover.webp', 'is_cover' => true, 'sort_order' => 0]);
+        $property->images()->create(['path' => 'properties/other.webp', 'is_cover' => false, 'sort_order' => 1]);
+        $html = Blade::render('<x-listing-share :property="$property" />', ['property' => $property->fresh()]);
+        $this->assertStringContainsString('cover.webp', $html);
+        $this->assertStringNotContainsString('other.webp', $html);
+        $this->assertStringContainsString('files: [this.file]', $html);
+        $this->assertStringContainsString('Unduh foto cover', $html);
     }
 }

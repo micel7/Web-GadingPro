@@ -29,7 +29,7 @@ Route::get('/properties/{property:slug}', [PublicPropertyController::class, 'sho
     ->middleware('auth')
     ->name('properties.show');
 Route::get('/agents', [AgentController::class, 'index'])->name('agents.index');
-Route::get('/agents/{agent}', [AgentController::class, 'show'])->name('agents.show');
+Route::get('/agents/{agent:public_id}', [AgentController::class, 'show'])->name('agents.show');
 Route::view('/about', 'about')->name('about');
 Route::view('/contact', 'contact')->name('contact');
 Route::middleware('guest')->group(function () {

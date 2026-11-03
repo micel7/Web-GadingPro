@@ -85,7 +85,13 @@ class PropertySearch
                     ->orWhere('address', 'like', $location),
             );
         }
-        foreach (['price', 'land_area', 'building_area'] as $field) {
+        $totalPrice = Property::totalPriceSql();
+        foreach (['min_price' => '>=', 'max_price' => '<='] as $parameter => $operator) {
+            if ($request->filled($parameter)) {
+                $query->whereRaw('('.$totalPrice.') '.$operator.' CAST(? AS DECIMAL(24, 2))', [$request->input($parameter)]);
+            }
+        }
+        foreach (['land_area', 'building_area'] as $field) {
             if ($request->filled('min_'.$field)) {
                 $query->where($field, '>=', $request->input('min_'.$field));
             }
@@ -103,8 +109,8 @@ class PropertySearch
             }
         }
         match ($request->input('sort')) {
-            'price_asc' => $query->orderBy('price'),
-            'price_desc' => $query->orderByDesc('price'),
+            'price_asc' => $query->orderByRaw($totalPrice.' ASC'),
+            'price_desc' => $query->orderByRaw($totalPrice.' DESC'),
             default => $query->latest(),
         };
 

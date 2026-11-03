@@ -51,6 +51,10 @@
             <div>
                 <section class="detail-block">
                     <p class="property-price detail-price">{{ $property->price_label }}</p>
+                    @if ($property->uses_per_square_metre_price)
+                        <p>Estimasi harga total: <strong>{{ $property->estimated_total_price_label }}</strong></p>
+                        <p class="muted">Harga per m² × luas tanah {{ (float) $property->land_area }} m².</p>
+                    @endif
                     <p class="muted">Harga
                         {{ $property->transaction_type === 'rent' ? 'sewa per tahun' : 'penawaran' }}
                         ·

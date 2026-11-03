@@ -1,0 +1,38 @@
+{
+    "repository": "https://github.com/cahyadsn/wilayah",
+    "commit": "d68e8d5516f969d1905d0b2940f20034becb0db7",
+    "sql_sha256": "c4c3396d9380d4edee072af1d9dff83573b574d7cd00a6562cf82e200e954031",
+    "downloaded_at": "2026-10-31",
+    "counts": {
+        "provinces": 38,
+        "regencies_and_cities": 514,
+        "districts": 7285
+    },
+    "json_sha256": "aeef9b3dabe708d92c95a05abd46b658c6476c886dda437e8f00c2a2f381458b",
+    "checks": [
+        "All parent provinces and regencies exist",
+        "All 514 regencies/cities have districts",
+        "All 7285 district codes exported exactly once",
+        "No duplicate province/city/district triples"
+    ],
+    "gresik_districts": [
+        "Dukun",
+        "Balongpanggang",
+        "Panceng",
+        "Benjeng",
+        "Duduksampeyan",
+        "Wringinanom",
+        "Ujungpangkah",
+        "Kedamean",
+        "Sidayu",
+        "Manyar",
+        "Cerme",
+        "Bungah",
+        "Menganti",
+        "Kebomas",
+        "Driyorejo",
+        "Gresik",
+        "Sangkapura",
+        "Tambak"
+    ]
+}

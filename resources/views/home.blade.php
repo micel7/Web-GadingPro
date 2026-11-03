@@ -1,6 +1,7 @@
 <x-layout>
 
-    <section class="hero">
+    <section class="hero hero--rewards">
+        <x-home-reward-carousel />
         <div class="container hero-grid">
             <div
                 class="hero-copy"
@@ -14,36 +15,6 @@
                     class="text-link"
                     href="{{ route('properties.index') }}"
                 >Jelajahi properti pilihan <span>↗</span></a>
-                <div class="hero-trust">
-                    <div class="avatar-stack"><img
-                            src="{{ asset('images/agent.svg') }}"
-                            alt=""
-                        ><img
-                            src="{{ asset('images/agent.svg') }}"
-                            alt=""
-                        ><img
-                            src="{{ asset('images/agent.svg') }}"
-                            alt=""
-                        ></div>
-                    <p><strong>Kenali kawasan. Temukan peluang.</strong><br>Konsultan lokal untuk
-                        langkah yang lebih yakin.</p>
-                </div>
-            </div>
-            <div
-                class="hero-visual hero-property-photo"
-                data-aos="fade-left"
-            ><img
-                    src="{{ asset('images/mansion.jpg') }}"
-                    alt="Rumah mewah dengan taman dan halaman depan"
-                    width="612"
-                    height="408"
-                >
-                <div class="hero-image-caption"><span>GADINGPRO SURABAYA</span><span>HUNIAN
-                        PILIHAN</span></div>
-                <div class="hero-float"><span class="float-icon">⌂</span>
-                    <div><strong>Tempat untuk tumbuh.</strong><small>Hunian, investasi, dan masa
-                            depan.</small></div>
-                </div><span class="hero-vertical">YOUR NEXT CHAPTER STARTS HERE</span>
             </div>
         </div>
         <div class="container search-container"><x-search-bar /></div>

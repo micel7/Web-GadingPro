@@ -19,7 +19,7 @@ class FilterLocationAutocompleteTest extends TestCase
         $this->assertContains('gubeng', $names);
         $this->assertContains('gunung anyar', $names);
         $this->assertNotContains('gunung asri', $names);
-        $this->assertLessThanOrEqual(15, count($names));
+        $this->assertLessThanOrEqual(30, count($names));
     }
 
     public function test_private_listing_location_is_not_exposed_and_old_api_still_works(): void

@@ -38,16 +38,42 @@ async function transact(mode, action) {
     });
 }
 
+// IndexedDB cannot clone Alpine/Vue Proxy objects. Detach containers while
+// retaining real File/Blob objects so photo bytes are not lost through JSON.
+export function draftStorageRecord(value, seen = new WeakMap()) {
+    const raw = globalThis.Alpine?.raw ? globalThis.Alpine.raw(value) : value;
+    if (raw === null || typeof raw !== 'object') {
+        if (typeof raw === 'function' || typeof raw === 'symbol') {
+            throw new DOMException('Draft contains unsupported data.', 'DataCloneError');
+        }
+        return raw;
+    }
+    if (raw instanceof Blob) return raw;
+    if (raw instanceof Date) return new Date(raw.getTime());
+    if (seen.has(raw)) return seen.get(raw);
+    const copy = Array.isArray(raw) ? [] : {};
+    seen.set(raw, copy);
+    for (const [key, item] of Object.entries(raw)) {
+        copy[key] = draftStorageRecord(item, seen);
+    }
+    return copy;
+}
+
 export const drafts = {
     get: (key) => transact('readonly', (store) => store.get(key)),
-    put: (draft) => transact('readwrite', (store) => store.put(draft)),
+    put: (draft) => {
+        const record = draftStorageRecord(draft);
+        return transact('readwrite', (store) => store.put(record));
+    },
     remove: (key) => transact('readwrite', (store) => store.delete(key)),
     forAccount: (account) =>
         transact('readonly', (store) => store.index('account').getAll(account)),
 };
 
 export function draftStorageWarning(error) {
-    const detail = error?.name === 'QuotaExceededError'
+    const detail = error?.name === 'DataCloneError'
+        ? 'Format data draft belum dapat disalin oleh browser. Ini bukan tanda penyimpanan penuh.'
+        : error?.name === 'QuotaExceededError'
         ? 'Batas penyimpanan browser tercapai.'
         : ['SecurityError', 'NotAllowedError'].includes(error?.name)
             ? 'Browser menolak akses penyimpanan perangkat.'
@@ -69,14 +95,14 @@ function identifier() {
 }
 
 const DRAFT_FIELDS = [
-    'title', 'description', 'price', 'address', 'area', 'city', 'province',
+    'title', 'description', 'price', 'price_basis', 'address', 'area', 'city', 'province',
     'market_category', 'recommendation_category', 'land_dimensions', 'facing',
     'property_type', 'transaction_type', 'bedrooms', 'bathrooms', 'land_area',
     'building_area', 'floors', 'electricity', 'certificate', 'furnishing',
     'garage', 'carport', 'surroundings',
 ];
 const LEGACY_DEFAULTS = {
-    city: ['Surabaya'], province: ['Jawa Timur'], property_type: ['Rumah'],
+    price_basis: ['total'], city: ['Surabaya'], province: ['Jawa Timur'], property_type: ['Rumah'],
     transaction_type: ['sell'], floors: ['2'], electricity: ['2200'],
     bedrooms: ['0'], bathrooms: ['0'], building_area: ['0'], garage: ['0'], carport: ['0'],
 };
@@ -85,7 +111,7 @@ export function filledDraftFieldCount(record) {
     const baseline = record.baselineFields || LEGACY_DEFAULTS;
     return DRAFT_FIELDS.filter((name) => {
         const values = record.fields?.[name] || [];
-        const initial = baseline[name] || [];
+        const initial = baseline[name] || (name === 'price_basis' ? ['total'] : []);
         return values.some((value) => String(value).trim() !== '')
             && JSON.stringify(values.map(String)) !== JSON.stringify(initial.map(String));
     }).length;
@@ -254,7 +280,7 @@ export function listingDraftForm(config) {
                     )
                 )
                     continue;
-                const values = fields[element.name] || [];
+                const values = fields[element.name] || (element.name === 'price_basis' ? ['total'] : []);
                 if (['checkbox', 'radio'].includes(element.type))
                     element.checked = values.includes(element.value);
                 else element.value = values[0] ?? '';
@@ -297,14 +323,20 @@ export function listingDraftForm(config) {
                 this.notice = 'Sesi login perlu dipulihkan. Jangan refresh atau tutup formulir ini. Login ulang dengan akun yang sama melalui tab lain, kembali ke sini, lalu tekan Simpan listing lagi. Jika draft gagal disimpan, salin isian penting terlebih dahulu.';
                 return false;
             }
-            if (!response.ok) throw new Error('Session check failed');
+            if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) {
+                const error = new Error('Pemeriksaan sesi gagal (HTTP ' + response.status + ').');
+                error.name = 'SessionCheckError';
+                throw error;
+            }
             const session = await response.json();
             if (String(session.account) !== String(config.account)) {
                 this.notice = 'Akun login sudah berganti. Pengiriman dihentikan agar listing tidak masuk ke akun lain. Salin isian penting dan login kembali dengan akun pembuat formulir ini.';
                 return false;
             }
             if (typeof session.csrf_token !== 'string' || !session.csrf_token) {
-                throw new Error('Missing session token');
+                const error = new Error('Server tidak mengembalikan token sesi yang valid.');
+                error.name = 'SessionCheckError';
+                throw error;
             }
             this.form.elements.namedItem('_token').value = session.csrf_token;
             return true;
@@ -360,8 +392,10 @@ export function listingDraftForm(config) {
                     this.notice =
                         'Server belum mengonfirmasi penyimpanan. Isian tetap ada. Coba lagi; pengiriman ulang tidak membuat listing ganda.';
                 }
-            } catch {
-                this.notice = secured
+            } catch (error) {
+                if (error.name === 'SessionCheckError') {
+                    this.notice = error.message + ' Listing belum dikirim. Jangan refresh atau tutup halaman; salin isian penting terlebih dahulu, lalu minta admin memeriksa update endpoint sesi.';
+                } else this.notice = secured
                     ? 'Koneksi terganggu. Draft teks dan foto tersimpan di perangkat. Sambungkan internet lalu coba Simpan listing lagi, atau lanjutkan dari Draft perangkat di My Listing.'
                     : 'Koneksi terganggu dan draft perangkat belum berhasil disimpan. Jangan tutup halaman ini; sambungkan internet lalu coba lagi.';
             } finally {

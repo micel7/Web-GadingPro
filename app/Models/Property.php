@@ -139,15 +139,48 @@ class Property extends Model
         return ! $cover || str_starts_with($cover->path, 'seed/');
     }
 
+    public function getUsesPerSquareMetrePriceAttribute(): bool
+    {
+        return $this->property_type === 'Tanah' && $this->price_basis === 'per_m2';
+    }
+
+    public function getEstimatedTotalPriceAttribute(): float
+    {
+        return (float) $this->price * ($this->uses_per_square_metre_price ? (float) $this->land_area : 1);
+    }
+
+    public function getEstimatedTotalPriceLabelAttribute(): string
+    {
+        return 'Rp '.number_format($this->estimated_total_price, 0, ',', '.')
+            .($this->transaction_type === 'rent' ? ' / tahun' : '');
+    }
+
     public function getPriceLabelAttribute(): string
     {
-        return 'Rp '.
-            number_format((float) $this->price, 0, ',', '.').
-            ($this->transaction_type === 'rent' ? ' / tahun' : '');
+        return 'Rp '.number_format((float) $this->price, 0, ',', '.')
+            .($this->uses_per_square_metre_price ? ' / m²' : '')
+            .($this->transaction_type === 'rent' ? ' / tahun' : '');
+    }
+
+    public static function totalPriceSql(): string
+    {
+        return "CASE WHEN properties.property_type = 'Tanah' AND properties.price_basis = 'per_m2' "
+            ."THEN properties.price * properties.land_area ELSE properties.price END";
     }
 
     public function getShareTextAttribute(): string
     {
+        return $this->shareTextFor();
+    }
+
+    public function sharingAgent(?User $sharer = null): User
+    {
+        return $sharer?->role === 'agent' ? $sharer : $this->agent;
+    }
+
+    public function shareTextFor(?User $sharer = null): string
+    {
+        $contact = $this->sharingAgent($sharer);
         $area = fn ($value) => rtrim(rtrim(number_format((float) $value, 2, ',', '.'), '0'), ',');
         $lines = [
             mb_strtoupper($this->title),
@@ -163,6 +196,9 @@ class Property extends Model
             $lines[] = 'Listrik '.$this->electricity;
         }
         $lines[] = $this->price_label;
+        if ($this->uses_per_square_metre_price) {
+            $lines[] = 'Estimasi total '.$this->estimated_total_price_label;
+        }
         $lines[] = $this->certificate;
         if ($this->facing) {
             $lines[] = 'Hadap '.$this->facing;
@@ -171,9 +207,9 @@ class Property extends Model
         $lines[] = trim(strip_tags($this->description));
         $lines[] = '';
         $lines[] = 'Hubungi:';
-        $lines[] = $this->agent->name.($this->agent->phone ? ' - '.$this->agent->phone : '');
+        $lines[] = $contact->name.($contact->phone ? ' - '.$contact->phone : '');
         $lines[] = 'GadingPro Surabaya';
-        $lines[] = route('agents.show', $this->agent);
+        $lines[] = route('agents.show', ['agent' => $contact->public_id]);
         $lines[] = '';
         $lines[] = 'Kode: '.$this->listing_code;
 

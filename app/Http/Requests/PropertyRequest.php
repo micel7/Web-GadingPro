@@ -19,6 +19,11 @@ class PropertyRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $this->merge([
+            'price_basis' => $this->input('property_type') === 'Tanah'
+                ? $this->input('price_basis', 'total')
+                : 'total',
+        ]);
         if ($this->input('property_type') === 'Tanah') {
             $this->merge([
                 'bedrooms' => 0,
@@ -77,6 +82,7 @@ class PropertyRequest extends FormRequest
             'transaction_type' => ['required', Rule::in(['sell', 'rent'])],
             'property_type' => ['required', Rule::in(Property::TYPES)],
             'price' => ['required', 'numeric', 'min:1', 'max:99999999999999'],
+            'price_basis' => ['required', Rule::in(['total', 'per_m2'])],
             'address' => ['required', 'string', 'max:255'],
             'area' => ['required', 'string', 'max:100'],
             'city' => ['required', 'string', 'max:100'],
@@ -92,7 +98,12 @@ class PropertyRequest extends FormRequest
                 'nullable',
                 'regex:/\A[0-9]{1,3}(?:\+[0-9]{1,3})?\z/',
             ],
-            'land_area' => ['required', 'numeric', 'min:0', 'max:99999999'],
+            'land_area' => [
+                'required',
+                'numeric',
+                $this->input('price_basis') === 'per_m2' ? 'gt:0' : 'min:0',
+                'max:99999999',
+            ],
             'building_area' => [
                 'required_unless:property_type,Tanah',
                 'nullable',
