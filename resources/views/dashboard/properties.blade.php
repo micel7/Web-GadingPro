@@ -59,6 +59,7 @@
             <p class="muted">{{ $properties->total() }} listing ditemukan</p>
             <section class="panel"><x-listing-table :properties="$properties" />
             </section>
+            <p class="muted">Halaman {{ $properties->currentPage() }} dari {{ $properties->lastPage() }}</p>
             <x-pagination :items="$properties" />
         </div>
     </section>

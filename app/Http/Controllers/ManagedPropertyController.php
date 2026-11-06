@@ -32,7 +32,7 @@ class ManagedPropertyController extends Controller
         $search->apply($r, $query, true);
 
         return view('dashboard.properties', [
-            'properties' => $query->paginate(12)->withQueryString(),
+            'properties' => $query->paginate(10)->withQueryString(),
         ]);
     }
 
