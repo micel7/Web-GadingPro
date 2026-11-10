@@ -4,6 +4,7 @@
         ? [
             ['admin.properties.index', [], 'review', 'blue', 'Listing agent'],
             ['admin.revenues.index', [], 'revenue', 'orange', 'Omzet agent'],
+            ['admin.kpr', [], 'revenue', 'green', 'Simulasi KPR'],
             ['admin.agents', [], 'team', 'purple', 'Kelola agent'],
             ['admin.customers', [], 'profile', 'green', 'Pengguna'],
             ['admin.projects.create', [], 'add', 'blue', 'Tambah primary'],
@@ -20,6 +21,7 @@
             ],
             ['agent.properties.create', [], 'add', 'orange', 'Tambah listing'],
             ['agent.properties.index', ['scope' => 'mine'], 'listing', 'blue', 'My Listing'],
+            ['agent.kpr', [], 'revenue', 'green', 'Simulasi KPR'],
             ['agents.index', [], 'team', 'blue', 'Agent GadingPro'],
             ['home', [], 'website', 'green', 'Lihat website'],
             ['install.help', [], 'install', 'purple', 'Pasang aplikasi'],

@@ -7,6 +7,7 @@ use App\Http\Controllers\AgentController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\KprSimulationController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\ManagedPropertyController;
@@ -77,6 +78,8 @@ Route::middleware('auth')->group(function () {
             ->middleware('role:'.$role)
             ->group(function () use ($role) {
                 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+                Route::view('/simulasi-kpr', 'dashboard.kpr')->name('kpr');
+                Route::post('/simulasi-kpr', KprSimulationController::class)->name('kpr.calculate');
                 if ($role === 'agent') {
                     Route::get('/leads', [LeadController::class, 'index'])->name('leads.index');
                     Route::post('/leads/read-all', [LeadController::class, 'readAll'])->name('leads.read-all');

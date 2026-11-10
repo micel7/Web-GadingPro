@@ -14,7 +14,7 @@
         <p class="eyebrow">{{ auth()->user()->role === 'admin' ? 'ADMIN AREA' : 'AGENT AREA' }}</p>
         <h3>Workspace Anda.</h3>
         <nav aria-label="Dashboard">
-            @foreach (['dashboard' => 'Dashboard', 'properties' => auth()->user()->role === 'admin' ? 'Listing agent' : 'Listing saya'] as $path => $label)
+            @foreach (['dashboard' => 'Dashboard', 'properties' => auth()->user()->role === 'admin' ? 'Listing agent' : 'Listing saya', 'simulasi-kpr' => 'Simulasi KPR'] as $path => $label)
                 <a
                     href="{{ url('/' . auth()->user()->role . '/' . $path) }}"
                     class="{{ request()->path() === auth()->user()->role . '/' . $path ? 'active' : '' }}"
