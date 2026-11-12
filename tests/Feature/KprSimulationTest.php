@@ -51,4 +51,29 @@ class KprSimulationTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'agent']));
         $this->get('/admin/simulasi-kpr')->assertForbidden();
     }
+
+    public function test_new_rate_uses_the_remaining_balance_and_term(): void
+    {
+        $path = '/agent/simulasi-kpr';
+        $this->actingAs(User::factory()->create(['role' => 'agent']));
+        $inputs = [
+            'price' => '480.000.000',
+            'down_payment' => '0',
+            'annual_rate' => 0,
+            'years' => 2,
+            'tiers' => [['start_year' => 2, 'rate' => 12]],
+        ];
+
+        $response = $this->post($path, $inputs)->assertOk()
+            ->assertSee('Rp 20.000.000')
+            ->assertSee('Rp 21.323.709')
+            ->assertSee('Tabel Amortisasi');
+        $schedule = $response->viewData('schedule');
+        $this->assertEqualsWithDelta(240_000_000, $schedule[1][12]['balance'], 0.01);
+        $this->assertEqualsWithDelta(2_400_000, $schedule[2][13]['interest'], 0.01);
+        $this->assertEqualsWithDelta(0, $schedule[2][24]['balance'], 0.01);
+
+        $inputs['tiers'][0]['start_year'] = 3;
+        $this->post($path, $inputs)->assertRedirect($path)->assertSessionHasErrors('tiers.0.start_year');
+    }
 }
