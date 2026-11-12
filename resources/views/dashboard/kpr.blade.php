@@ -12,42 +12,44 @@
         $role = auth()->user()->role;
     @endphp
     <style>
-        .kpr { max-width: 760px; margin-inline: auto; padding: clamp(12px, 3vw, 22px); background: #111a2c; color: #f3f7ff; border-radius: 20px; }
+        .kpr { --kpr-border: #dbe4ed; --kpr-muted: #49617a; --kpr-accent-text: #a34313; max-width: 760px; margin-inline: auto; padding: clamp(12px, 3vw, 22px); color: var(--gp-navy); }
         .kpr header, .kpr-actions, .kpr-row, .kpr-range-labels { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-        .kpr header { margin-bottom: 18px; }
+        .kpr header { margin-bottom: 18px; padding: 10px 14px; border-radius: 14px; background: var(--gp-navy); color: #fff; }
         .kpr h1 { font-size: 1.3rem; margin: 0; }
         .kpr h2 { font-size: 1.05rem; margin: 0 0 14px; }
-        .kpr h2 svg { display: inline; vertical-align: middle; margin-right: 5px; }
-        .kpr-card { margin-bottom: 16px; padding: clamp(12px, 3vw, 20px); border: 1px solid #34435b; border-radius: 18px; background: #1b273a; }
+        .kpr h2 svg { display: inline; vertical-align: middle; margin-right: 5px; color: var(--kpr-accent-text); }
+        .kpr-card { margin-bottom: 16px; padding: clamp(12px, 3vw, 20px); border: 1px solid var(--kpr-border); border-radius: 14px; background: #fff; }
         .kpr-card:last-child { margin-bottom: 0; }
-        .kpr label, .kpr small, .kpr dt, .kpr-note { color: #afc1da; }
+        .kpr label, .kpr small, .kpr dt, .kpr-note { color: var(--kpr-muted); }
         .kpr label { display: block; font-size: .88rem; }
-        .kpr input:not([type=range]), .kpr textarea { width: 100%; min-width: 0; color: #f3f7ff; background: #263449; border: 1px solid #475974; border-radius: 10px; padding: 10px 12px; }
+        .kpr input:not([type=range]), .kpr textarea { width: 100%; min-width: 0; color: var(--gp-navy); background: #fff; border: 1px solid #b4c5d8; border-radius: 10px; padding: 10px 12px; }
         .kpr label input { margin-top: 4px; }
-        .kpr input[type=range] { width: 100%; accent-color: #f59a43; margin: 10px 0 0; }
-        .kpr-range-labels { font-size: .75rem; color: #afc1da; }
+        .kpr input[type=range] { width: 100%; accent-color: var(--gp-orange); margin: 10px 0 0; }
+        .kpr-range-labels { font-size: .75rem; color: var(--kpr-muted); }
         .kpr-dp, .kpr-tier { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px; }
         .kpr-tier { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; margin-top: 10px; }
         .kpr-field { margin-bottom: 16px; }
         .kpr-field:last-child { margin-bottom: 0; }
-        .kpr button, .kpr-link { display: inline-flex; justify-content: center; align-items: center; padding: 9px 12px; border: 1px solid #475974; border-radius: 10px; background: #2d3c53; color: #fff; font-weight: 650; }
+        .kpr button, .kpr-link { display: inline-flex; justify-content: center; align-items: center; padding: 9px 12px; border: 1px solid #b4c5d8; border-radius: 10px; background: #fff; color: var(--gp-navy); font-weight: 650; }
+        .kpr-link { border-color: #6a829d; background: var(--gp-navy-deep); color: #fff; }
         .kpr button:disabled { opacity: .5; cursor: default; }
-        .kpr button.kpr-primary { background: #ed942f; border-color: #ed942f; color: #131a27; }
+        .kpr button.kpr-primary { background: var(--gp-orange); border-color: var(--gp-orange); color: var(--gp-navy-deep); }
         .kpr-add { margin-top: 12px; width: 100%; }
         .kpr-calculate { width: 100%; margin-bottom: 16px; }
-        .kpr-row { padding: 9px 0; border-bottom: 1px solid #34435b; }
+        .kpr-row { padding: 9px 0; border-bottom: 1px solid var(--kpr-border); }
         .kpr-row dd { margin: 0; text-align: right; }
-        .kpr-money { color: #ffb367; font-weight: 750; }
+        .kpr-money { color: var(--kpr-accent-text); font-weight: 750; }
         .kpr-actions { margin-top: 14px; flex-wrap: wrap; }
-        .kpr-comparison { padding: 8px 10px; background: #243248; border: 1px solid transparent; border-radius: 10px; margin-top: 7px; }
-        .kpr-comparison.active { color: #ffb367; border-color: #ab682d; }
+        .kpr-comparison { padding: 8px 10px; background: #f1f5fa; border: 1px solid transparent; border-radius: 10px; margin-top: 7px; }
+        .kpr-comparison.active { color: var(--kpr-accent-text); border-color: var(--gp-orange); background: #fff3e9; }
         .kpr-table { overflow: auto; max-height: 420px; margin-top: 12px; }
         .kpr-table table { width: 100%; border-collapse: collapse; white-space: nowrap; font-size: .84rem; }
-        .kpr-table :is(th, td) { padding: 8px; text-align: right; color: inherit; border-bottom: 1px solid #34435b; }
-        .kpr-table thead { position: sticky; top: 0; background: #263449; }
-        .kpr-table tr:focus { outline: 2px solid #ffb367; outline-offset: -2px; }
+        .kpr-table :is(th, td) { padding: 8px; text-align: right; color: inherit; border-bottom: 1px solid var(--kpr-border); }
+        .kpr-table thead { position: sticky; top: 0; }
+        .kpr-table thead th { background: var(--gp-navy); color: #fff; }
+        .kpr-table tr:focus { outline: 2px solid var(--kpr-accent-text); outline-offset: -2px; }
         .kpr-note { font-size: .83rem; margin: 12px 0 0; }
-        .kpr-errors { color: #ffb6a9; }
+        .kpr-errors { color: var(--kpr-accent-text); border-color: var(--gp-orange); background: #fff3e9; }
     </style>
 
     <div class="kpr" x-data="kprForm(@js($moneyInput(old('price', $values['price'] ?? 1000000000))), @js($moneyInput(old('down_payment', $values['down_payment'] ?? 200000000))), @js(old('years', $values['years'] ?? 20)), @js($tierInputs))">
