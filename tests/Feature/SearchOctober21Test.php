@@ -26,16 +26,13 @@ class SearchOctober21Test extends TestCase
         }
     }
 
-    public function test_guest_must_login_and_filter_query_is_preserved(): void
+    public function test_guest_can_search_and_filter_without_login(): void
     {
         foreach (['/properties', '/listing-jual', '/listing-sewa'] as $url) {
-            $this->get($url)->assertRedirect('/login');
+            $this->get($url)->assertOk();
         }
         $url = '/properties?max_price=100000000000&location=Rungkut';
-        $this->get($url)->assertRedirect('/login');
-        $customer = User::factory()->create();
-        $this->post('/login', ['email' => $customer->email, 'password' => 'password', 'login_role' => 'customer'])
-            ->assertRedirect('/properties?location=Rungkut&max_price=100000000000');
+        $this->get($url)->assertOk()->assertSee('value="Rungkut"', false);
     }
 
     public function test_complete_districts_and_manual_prices_are_in_shared_filter(): void

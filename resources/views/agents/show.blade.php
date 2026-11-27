@@ -1,4 +1,4 @@
-<x-layout :title="$agent->name">
+<x-layout :title="$agent->name" :description="\Illuminate\Support\Str::limit(trim(($agent->position ?? 'Property Consultant') . ' ' . $agent->name . '. ' . strip_tags($agent->bio ?? '') . ' Lihat listing properti GadingPro Surabaya.'), 160)">
     <section class="container section agent-profile"><img
             src="{{ $agent->photo_url }}"
             alt="{{ $agent->name }}"

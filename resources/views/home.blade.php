@@ -8,9 +8,9 @@
                 data-aos="fade-up"
             >
                 <p class="eyebrow"><span></span> PARTNER PROPERTI ANDA DI SURABAYA</p>
-                <h1>Ruang baru.<br>Cerita baru.<br><em>Mulai di sini.</em></h1>
-                <p class="hero-description">Temukan properti impian Anda di Surabaya.<br>Jual, beli,
-                    dan sewa bersama agent profesional<br class="desktop-only"> GadingPro Surabaya.
+                <h1>GadingPro Surabaya</h1>
+                <p class="hero-description">Kami siap membantu Anda mencari properti impian.<br>Temukan rumah, apartemen,
+                    dan properti pilihan di Surabaya bersama agent profesional.
                 </p><a
                     class="text-link"
                     href="{{ route('properties.index') }}"

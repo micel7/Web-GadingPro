@@ -83,7 +83,7 @@ class PublicPropertyController extends Controller
             404,
         );
         $property->load(['images', 'agent']);
-        if (in_array($request->user()->role, ['customer', 'external_agent'], true)) {
+        if (in_array($request->user()?->role, ['customer', 'external_agent'], true)) {
             PropertyView::create([
                 'property_id' => $property->id,
                 'user_id' => $request->user()->id,
@@ -105,5 +105,22 @@ class PublicPropertyController extends Controller
                 ->take(3)
                 ->get(),
         ]);
+    }
+
+    public function continueToListing(Request $request, Property $property)
+    {
+        abort_unless(
+            $property->approval_status === 'approved' &&
+                in_array($property->status, ['active', 'sold', 'rented'], true),
+            404,
+        );
+        if ($request->user()) {
+            return to_route('properties.show', $property);
+        }
+
+        $request->validate(['mode' => 'nullable|in:login,register']);
+        $request->session()->put('url.intended', route('properties.show', $property));
+
+        return to_route($request->input('mode', 'register'));
     }
 }

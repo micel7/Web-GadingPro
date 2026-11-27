@@ -15,6 +15,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\PublicPropertyController;
 use App\Http\Controllers\RevenueController;
+use App\Http\Controllers\PropertySeoController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/locations', LocationController::class)->middleware('throttle:120,1')->name('locations.search');
@@ -23,12 +24,19 @@ Route::get('/projects/{project:slug}', [ProjectController::class, 'show'])->midd
 Route::get('/', [PublicPropertyController::class, 'home'])->name('home');
 Route::view('/mobile/install', 'mobile.install')->name('install.help');
 Route::view('/mobile/menu', 'mobile.menu')->name('mobile.menu');
-Route::get('/listing-jual', [PublicPropertyController::class, 'sell'])->middleware('auth')->name('properties.sell');
-Route::get('/listing-sewa', [PublicPropertyController::class, 'rent'])->middleware('auth')->name('properties.rent');
-Route::get('/properties', [PublicPropertyController::class, 'index'])->middleware('auth')->name('properties.index');
+Route::get('/listing-jual', [PublicPropertyController::class, 'sell'])->name('properties.sell');
+Route::get('/listing-sewa', [PublicPropertyController::class, 'rent'])->name('properties.rent');
+Route::get('/properties', [PublicPropertyController::class, 'index'])->name('properties.index');
 Route::get('/properties/{property:slug}', [PublicPropertyController::class, 'show'])
-    ->middleware('auth')
     ->name('properties.show');
+Route::get('/properties/{property:slug}/lanjut', [PublicPropertyController::class, 'continueToListing'])
+    ->name('properties.continue');
+Route::get('/{transaction}/rumah/{region}', [PropertySeoController::class, 'location'])
+    ->where('transaction', 'jual|sewa')->name('properties.location');
+Route::get('/sitemap.xml', [PropertySeoController::class, 'sitemap'])->name('sitemap');
+Route::get('/sitemap-listings-{page}.xml', [PropertySeoController::class, 'listings'])
+    ->whereNumber('page')->name('sitemap.listings');
+Route::get('/robots.txt', [PropertySeoController::class, 'robots'])->name('robots');
 Route::get('/agents', [AgentController::class, 'index'])->name('agents.index');
 Route::get('/agents/{agent:public_id}', [AgentController::class, 'show'])->name('agents.show');
 Route::view('/about', 'about')->name('about');

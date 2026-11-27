@@ -78,7 +78,7 @@ class PlatformTest extends TestCase
         ) {
             $this->get($url)->assertOk();
         }
-        $this->get('/properties')->assertRedirect('/login');
+        $this->get('/properties')->assertOk();
         $this->actingAs(User::where('role', 'customer')->first())
             ->get('/properties/'.Property::where('status', 'active')->first()->slug)
             ->assertOk();

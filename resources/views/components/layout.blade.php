@@ -1,4 +1,21 @@
-@props(['title' => 'Properti pilihan, langkah yang tepat', 'dashboard' => false])
+@props(['title' => 'GadingPro Surabaya', 'dashboard' => false,
+    'description' => 'GadingPro Surabaya, kami siap membantu Anda mencari properti impian. Temukan rumah, apartemen, dan properti pilihan di Surabaya.',
+    'image' => null, 'canonical' => null, 'indexable' => true])
+@php
+    $canIndex = $indexable && !$dashboard && request()->routeIs('home', 'properties.index', 'properties.sell', 'properties.rent', 'properties.show', 'properties.location', 'agents.index', 'agents.show', 'about', 'contact');
+    $query = request()->except('page');
+    if (request()->routeIs('properties.sell', 'properties.rent')) {
+        unset($query['transaction_type']);
+    }
+    if ($query) {
+        $canIndex = false;
+    }
+    $pageTitle = $title === 'GadingPro Surabaya' ? $title : $title . ' · GadingPro Surabaya';
+    $canonicalUrl = $canonical ?? url()->current();
+    if (request()->integer('page') > 1) {
+        $canonicalUrl .= '?page=' . request()->integer('page');
+    }
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 
@@ -10,13 +27,25 @@
     >
     <meta
         name="description"
-        content="Temukan rumah, apartemen, dan properti pilihan di Surabaya bersama GadingPro Surabaya."
+        content="{{ $description }}"
     >
     <meta
         name="theme-color"
         content="#142b40"
     >
-    <title>{{ $title }} · GadingPro Surabaya</title>
+    <title>{{ $pageTitle }}</title>
+    <link rel="canonical" href="{{ $canonicalUrl }}">
+    <meta name="robots" content="{{ $canIndex ? 'index,follow,max-image-preview:large' : 'noindex,follow' }}">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:site_name" content="GadingPro Surabaya">
+    <meta property="og:title" content="{{ $pageTitle }}">
+    <meta property="og:description" content="{{ $description }}">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
+    @if ($image)
+        <meta property="og:image" content="{{ $image }}">
+        <meta name="twitter:card" content="summary_large_image">
+    @endif
     <link
         rel="manifest"
         href="{{ asset('manifest.webmanifest') . '?v=20261019-final' }}"

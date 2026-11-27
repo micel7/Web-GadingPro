@@ -1,8 +1,9 @@
 @props(['property'])
 @if ($property->approval_status === 'approved' && in_array($property->status, ['active', 'sold', 'rented'], true))
     @php
-        $shareUrl = route('agents.show', ['agent' => $property->sharingAgent(auth()->user())->public_id]);
-        $shareText = $property->shareTextFor(auth()->user());
+        $sharingAgent = $property->sharingAgent(auth()->user());
+        $shareUrl = $property->shareContactUrl($sharingAgent);
+        $shareText = $property->shareTextFor($sharingAgent);
         $sharePayload = ['title' => $property->title, 'text' => $shareText, 'url' => $shareUrl, 'cover' => $property->images->first()?->url, 'name' => $property->listing_code];
     @endphp
     <div

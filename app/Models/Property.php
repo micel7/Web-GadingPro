@@ -170,12 +170,21 @@ class Property extends Model
 
     public function getShareTextAttribute(): string
     {
-        return $this->shareTextFor();
+        return $this->shareTextFor(auth()->user());
     }
 
     public function sharingAgent(?User $sharer = null): User
     {
-        return $sharer?->role === 'agent' ? $sharer : $this->agent;
+        return in_array($sharer?->role, ['agent', 'admin'], true) ? $sharer : $this->agent;
+    }
+
+    public function shareContactUrl(?User $sharer = null): string
+    {
+        $contact = $this->sharingAgent($sharer);
+
+        return $contact->role === 'agent'
+            ? route('agents.show', ['agent' => $contact->public_id])
+            : route('contact');
     }
 
     public function shareTextFor(?User $sharer = null): string
@@ -209,7 +218,7 @@ class Property extends Model
         $lines[] = 'Hubungi:';
         $lines[] = $contact->name.($contact->phone ? ' - '.$contact->phone : '');
         $lines[] = 'GadingPro Surabaya';
-        $lines[] = route('agents.show', ['agent' => $contact->public_id]);
+        $lines[] = $this->shareContactUrl($contact);
         $lines[] = '';
         $lines[] = 'Kode: '.$this->listing_code;
 

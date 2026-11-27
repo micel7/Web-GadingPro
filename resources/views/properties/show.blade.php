@@ -1,4 +1,8 @@
-<x-layout :title="$property->title">
+<x-layout :title="$property->title . ' di ' . $property->area . ', ' . $property->city"
+    :description="\Illuminate\Support\Str::limit($property->transaction_label . ' ' . $property->property_type . ' di ' . $property->area . ', ' . $property->city . '. ' . $property->price_label . '. LT ' . (float) $property->land_area . ' m², LB ' . (float) $property->building_area . ' m². ' . trim(strip_tags($property->description)), 160)"
+    :image="$property->cover_url"
+    :canonical="route('properties.show', $property)"
+    :indexable="$property->approval_status === 'approved' && in_array($property->status, ['active', 'sold', 'rented'], true)">
     <div class="container detail-page">
         <nav class="breadcrumb"><a href="{{ route('home') }}">Home</a> / <a
                 href="{{ route('properties.index') }}"

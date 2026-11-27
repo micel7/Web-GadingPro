@@ -1,7 +1,7 @@
 <x-layout :title="request()->routeIs('properties.sell')
-    ? 'Listing Jual'
+    ? 'Properti Dijual di Surabaya dan Sekitarnya'
     : (request()->routeIs('properties.rent')
-        ? 'Listing Sewa'
+        ? 'Properti Disewa di Surabaya dan Sekitarnya'
         : 'Cari properti')">
     <div
         class="{{ request()->routeIs('properties.sell', 'properties.rent') ? 'transaction-catalog' : '' }}">
@@ -108,6 +108,7 @@
                             >Reset pencarian</x-button></x-empty-state>
                     @endforelse
                 </div><x-pagination :items="$properties" />
+                <x-location-links />
             </div>
         </section>
     </div>

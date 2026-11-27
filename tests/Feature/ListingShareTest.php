@@ -12,15 +12,13 @@ class ListingShareTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_share_buttons_render_public_link_and_guest_returns_to_listing_after_login(): void
+    public function test_share_buttons_and_listing_are_available_to_guests(): void
     {
         $property = Property::factory()->create(['approval_status' => 'approved', 'title' => "Rumah O'Neil & keluarga"]);
         $url = route('properties.show', $property);
         $this->get('/')->assertOk()->assertSee('Bagikan listing')->assertSee('https://wa.me/?text=', false);
-        $this->get($url)->assertRedirect('/login');
-        $customer = User::factory()->create();
-        $this->post('/login', ['email' => $customer->email, 'password' => 'password'])->assertRedirect($url);
-        $this->get($url)->assertOk()->assertSee('Kirim teks saja ke WhatsApp')->assertSee('Salin tautan')->assertSee('value="'.route('agents.show', ['agent' => $property->agent->public_id]).'"', false);
+        $this->get($url)->assertOk()->assertSee($property->description)->assertSee($property->agent->email);
+        $this->actingAs($property->agent)->get($url)->assertOk()->assertSee('Kirim teks saja ke WhatsApp')->assertSee('Salin tautan')->assertSee('value="'.route('agents.show', ['agent' => $property->agent->public_id]).'"', false);
         $this->actingAs($property->agent)->get('/agent/properties')->assertOk()->assertSee('Bagikan listing');
     }
 
@@ -72,10 +70,14 @@ class ListingShareTest extends TestCase
             $this->assertStringContainsString('Pembagi B', $html);
             $this->assertStringNotContainsString('Pemilik A', $html);
         }
-        foreach (['customer', 'external_agent', 'admin'] as $role) {
+        foreach (['customer', 'external_agent'] as $role) {
             $viewer = User::factory()->create(['role' => $role]);
             $this->assertSame($owner->id, $property->sharingAgent($viewer)->id);
         }
+        $admin = User::factory()->create(['role' => 'admin', 'name' => 'Admin GadingPro', 'phone' => '081111111111']);
+        $this->assertSame($admin->id, $property->sharingAgent($admin)->id);
+        $this->assertSame(route('contact'), $property->shareContactUrl($admin));
+        $this->assertStringContainsString("Hubungi:\nAdmin GadingPro - 081111111111", $property->shareTextFor($admin));
         $this->assertSame($owner->id, $property->fresh()->agent_id);
         $this->get(route('agents.show', ['agent' => $sharer->public_id]))->assertOk();
         $this->get(route('agents.show', ['agent' => $viewer->public_id]))->assertNotFound();

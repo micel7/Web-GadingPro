@@ -13,17 +13,13 @@ class ListingRequirementsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_details_require_login_and_customer_views_are_reported(): void
+    public function test_details_are_public_and_customer_views_are_reported(): void
     {
         $p = Property::factory()->create();
         $u = User::factory()->create();
-        $this->get('/properties/'.$p->slug)->assertRedirect('/login');
+        $this->get('/properties/'.$p->slug)->assertOk();
         $this->assertDatabaseCount('property_views', 0);
-        $this->post('/login', [
-            'email' => $u->email,
-            'password' => 'password',
-            'login_role' => 'customer',
-        ])->assertRedirect('/properties/'.$p->slug);
+        $this->actingAs($u);
         $this->get('/properties/'.$p->slug)
             ->assertOk()
             ->assertDontSee('<h2>Fasilitas</h2>', false);

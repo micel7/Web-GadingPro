@@ -19,6 +19,8 @@
             >Properti dijual</a><a
                 href="{{ route('properties.index', ['transaction_type' => 'rent']) }}"
             >Properti disewa</a><a href="{{ route('agents.index') }}">Temukan agent</a>
+            <a href="{{ route('properties.location', ['jual', 'surabaya-timur']) }}">Rumah dijual di Surabaya Timur</a>
+            <a href="{{ route('properties.location', ['jual', 'surabaya-barat']) }}">Rumah dijual di Surabaya Barat</a>
         </div>
         <div>
             <h3>GadingPro Surabaya</h3><a href="{{ route('about') }}">Tentang kami</a><a

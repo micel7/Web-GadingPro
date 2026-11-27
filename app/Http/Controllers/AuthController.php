@@ -20,7 +20,7 @@ class AuthController extends Controller
 
         return in_array($request->user()->role, ['customer', 'external_agent'], true)
             ? redirect()->intended('/')
-            : redirect($request->user()->dashboardUrl());
+            : redirect()->intended($request->user()->dashboardUrl());
     }
 
     public function register(RegisterRequest $request)
@@ -33,7 +33,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect('/');
+        return redirect()->intended('/');
     }
 
     public function logout(Request $request)

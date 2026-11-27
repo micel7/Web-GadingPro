@@ -1,9 +1,10 @@
 @props(['property'])
 @if ($property->approval_status === 'approved' && in_array($property->status, ['active', 'sold', 'rented'], true))
     @php
+        $sharingAgent = $property->sharingAgent(auth()->user());
         $photoPayload = [
             'title' => $property->title,
-            'text' => $property->shareTextFor(auth()->user()),
+            'text' => $property->shareTextFor($sharingAgent),
             'name' => $property->listing_code,
         ];
     @endphp
